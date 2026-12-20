@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 192" width="1200" height="192" role="img" aria-label="Cross-forge activity: 1114 contributions (940 GitHub, 174 GitLab), 162 active days.">
+<rect x="0.75" y="0.75" width="1198.5" height="190.5" rx="13.2" fill="#0c1118" stroke="#253244" stroke-width="1.5"/>
+<rect x="48" y="35" width="8" height="8" rx="1.5" fill="#58a6ff"/>
+<text x="64" y="44" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="600" letter-spacing="0.08em" fill="#6d8099">0x01</text>
+<text x="112" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#e6edf6">Activity Overview</text>
+<text x="1152" y="44" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#6d8099" text-anchor="end">GitHub + GitLab · last 12 months · mirror imports excluded</text>
+<line x1="48" y1="59" x2="1152" y2="59" stroke="#1a2433" stroke-width="1"/>
+<text x="48.0" y="94" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#6d8099">CONTRIBUTIONS</text>
+<text x="48.0" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#e6edf6">1,114</text>
+<text x="48.0" y="160" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#a4b4c8">940 GH · 174 GL</text>
+<rect x="48.0" y="170" width="209.3" height="3.5" rx="1.5" fill="#58a6ff"/>
+<rect x="260.3" y="170" width="35.7" height="3.5" rx="1.5" fill="#e5894b"/>
+<line x1="324.0" y1="74" x2="324.0" y2="168" stroke="#1a2433" stroke-width="1"/>
+<text x="348.0" y="94" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#6d8099">ACTIVE DAYS</text>
+<text x="348.0" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#e6edf6">162</text>
+<text x="348.0" y="160" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#a4b4c8">peak 104 on Sep 01, 2026</text>
+<rect x="348.0" y="170" width="28" height="3.5" rx="1.5" fill="#e5894b"/>
+<line x1="600.0" y1="74" x2="600.0" y2="168" stroke="#1a2433" stroke-width="1"/>
+<text x="624.0" y="94" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#6d8099">GITHUB COMMITS</text>
+<text x="624.0" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#e6edf6">563</text>
+<text x="624.0" y="160" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#a4b4c8">50 PRs · 91 issues</text>
+<rect x="624.0" y="170" width="28" height="3.5" rx="1.5" fill="#3fb9a8"/>
+<line x1="876.0" y1="74" x2="876.0" y2="168" stroke="#1a2433" stroke-width="1"/>
+<text x="900.0" y="94" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#6d8099">PUBLIC FOOTPRINT</text>
+<text x="900.0" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#e6edf6">8 repos</text>
+<text x="900.0" y="160" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#a4b4c8">6 GH orgs · 2 GL groups</text>
+<rect x="900.0" y="170" width="28" height="3.5" rx="1.5" fill="#a4b4c8"/>
+</svg>

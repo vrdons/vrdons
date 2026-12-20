@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 348" width="1200" height="348" role="img" aria-label="vrdons — Backend developer working with TypeScript, Rust, and Linux across GitHub and GitLab (AKSARAY, TR).">
+<defs><pattern id="bpgrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e8eef6" stroke-width="0.75"/></pattern><clipPath id="cardclip"><rect x="1" y="1" width="1198.0" height="346.0" rx="13.0"/></clipPath></defs>
+<rect x="0.75" y="0.75" width="1198.5" height="346.5" rx="13.2" fill="#fafbfd" stroke="#cfd9e6" stroke-width="1.5"/>
+<rect x="1" y="1" width="1198.0" height="346.0" fill="url(#bpgrid)" clip-path="url(#cardclip)" opacity="0.75"/>
+<path d="M17.0,22.0 H27.0 M22.0,17.0 V27.0" stroke="#cfd9e6" stroke-width="1" opacity="0.7"/>
+<path d="M1173.0,22.0 H1183.0 M1178.0,17.0 V27.0" stroke="#cfd9e6" stroke-width="1" opacity="0.7"/>
+<path d="M17.0,326.0 H27.0 M22.0,321.0 V331.0" stroke="#cfd9e6" stroke-width="1" opacity="0.7"/>
+<path d="M1173.0,326.0 H1183.0 M1178.0,321.0 V331.0" stroke="#cfd9e6" stroke-width="1" opacity="0.7"/>
+<rect x="48" y="31" width="8" height="8" rx="1.5" fill="#1d5fd6"/>
+<text x="64" y="39" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="600" letter-spacing="0.1em" fill="#64748b">SHEET 00 // PROFILE BLUEPRINT</text>
+<text x="1152" y="39" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" letter-spacing="0.06em" fill="#64748b" text-anchor="end">AKSARAY, TR  ·  GITHUB + GITLAB  ·  SINCE JUN 2025</text>
+<line x1="48" y1="54" x2="1152" y2="54" stroke="#cfd9e6" stroke-width="1"/>
+<g transform="translate(48.00,88.00) scale(0.7200)" fill="none" stroke="#0f172a" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" opacity="1.000"><g transform="translate(0,0)"><path d="M10,2 L46,131 H54 L90,2"/></g><g transform="translate(124,0)"><path d="M9,9 H52 A31,31 0 0 1 52,71 H9"/><path d="M50,71 L89,138"/><path d="M9,0 V140"/></g><g transform="translate(248,0)"><path d="M9,9 H49 A42,42 0 0 1 91,51 V89 A42,42 0 0 1 49,131 H9"/><path d="M9,0 V140"/></g><g transform="translate(372,0)"><path d="M50,9 A41,41 0 0 1 91,50 V90 A41,41 0 0 1 50,131 A41,41 0 0 1 9,90 V50 A41,41 0 0 1 50,9 Z"/></g><g transform="translate(496,0)"><path d="M12,10 L88,130"/><path d="M9,0 V140"/><path d="M91,0 V140"/></g><g transform="translate(620,0)"><path d="M89,37 A28,28 0 0 0 61,9 H37 A28,28 0 0 0 9,37 V39 A28,28 0 0 0 37,67 H63 A28,28 0 0 1 91,95 V103 A28,28 0 0 1 63,131 H37 A28,28 0 0 1 9,103"/></g></g>
+<rect x="48" y="210.8" width="76" height="3" rx="1.5" fill="#1d5fd6"/>
+<rect x="130" y="210.8" width="24" height="3" rx="1.5" fill="#c2591a"/>
+<line x1="162" y1="212.3" x2="652" y2="212.3" stroke="#cfd9e6" stroke-width="1"/>
+<text x="48" y="248.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#0f172a">Backend developer · TypeScript, Rust &amp; Linux</text>
+<text x="48" y="274.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.5" fill="#334155">PE unpacking · Bedrock networking · Arch &amp; MT6768 tooling</text>
+<text x="48" y="316" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#64748b">HANDLE: @vrdons   ·   ORGS: 8   ·   PUBLIC REPOS: 4 GH / 4 GL</text>
+<rect x="696" y="76" width="456" height="232" rx="10" fill="#f1f5fa" stroke="#cfd9e6" stroke-width="1.2"/>
+<text x="714" y="100" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#64748b">SECTION MAP // ACTIVE DOMAINS</text>
+<text x="1134" y="100" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#1d5fd6" text-anchor="end">REV 2026.12.20</text>
+<line x1="714" y1="110" x2="1134" y2="110" stroke="#e4eaf3" stroke-width="1"/>
+<rect x="714.0" y="128" width="122.4" height="24" rx="4" fill="#1d5fd6" opacity="0.18"/>
+<rect x="714.0" y="128" width="122.4" height="3.5" rx="1.5" fill="#1d5fd6"/>
+<text x="721.0" y="145" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" fill="#0f172a">.backend</text>
+<text x="716.0" y="166" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#64748b">0x00</text>
+<rect x="840.4" y="128" width="102.0" height="24" rx="4" fill="#c2591a" opacity="0.18"/>
+<rect x="840.4" y="128" width="102.0" height="3.5" rx="1.5" fill="#c2591a"/>
+<text x="847.4" y="145" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" fill="#0f172a">.enigma</text>
+<text x="842.4" y="166" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#64748b">0x01</text>
+<rect x="946.4" y="128" width="102.0" height="24" rx="4" fill="#0f766e" opacity="0.18"/>
+<rect x="946.4" y="128" width="102.0" height="3.5" rx="1.5" fill="#0f766e"/>
+<text x="953.4" y="145" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" fill="#0f172a">.bedrock</text>
+<text x="948.4" y="166" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#64748b">0x02</text>
+<rect x="1052.4" y="128" width="81.6" height="24" rx="4" fill="#64748b" opacity="0.18"/>
+<rect x="1052.4" y="128" width="81.6" height="3.5" rx="1.5" fill="#64748b"/>
+<text x="1059.4" y="145" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" fill="#0f172a">.linux</text>
+<text x="1054.4" y="166" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="9.5" fill="#64748b">0x03</text>
+<line x1="714" y1="180" x2="1134" y2="180" stroke="#cfd9e6" stroke-width="1" stroke-dasharray="3 3"/>
+<path d="M838,215 H854 V236 H870" fill="none" stroke="#1d5fd6" stroke-width="1.4"/>
+<path d="M838,269 H854 V248 H870" fill="none" stroke="#c2591a" stroke-width="1.4"/>
+<path d="M992,242 H1020" fill="none" stroke="#cfd9e6" stroke-width="1.4"/>
+<circle cx="870" cy="236" r="2.5" fill="#1d5fd6"/>
+<circle cx="870" cy="248" r="2.5" fill="#c2591a"/>
+<circle cx="1020" cy="242" r="2.5" fill="#0f766e"/>
+<rect x="714" y="194" width="124" height="42" rx="6" fill="#fafbfd" stroke="#cfd9e6" stroke-width="1.2"/>
+<rect x="715" y="201" width="3.5" height="28" rx="1.5" fill="#1d5fd6"/>
+<text x="726" y="212" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#0f172a">GITHUB</text>
+<text x="726" y="227" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#64748b">4 repos · 6 orgs</text>
+<rect x="714" y="248" width="124" height="42" rx="6" fill="#fafbfd" stroke="#cfd9e6" stroke-width="1.2"/>
+<rect x="715" y="255" width="3.5" height="28" rx="1.5" fill="#c2591a"/>
+<text x="726" y="266" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#0f172a">GITLAB</text>
+<text x="726" y="281" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#64748b">4 repos · 2 grps</text>
+<rect x="870" y="221" width="122" height="42" rx="6" fill="#fafbfd" stroke="#cfd9e6" stroke-width="1.2"/>
+<rect x="871" y="228" width="3.5" height="28" rx="1.5" fill="#0f766e"/>
+<text x="882" y="239" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#0f172a">RUST / TS</text>
+<text x="882" y="254" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#64748b">CLI · Net · API</text>
+<rect x="1020" y="221" width="114" height="42" rx="6" fill="#fafbfd" stroke="#cfd9e6" stroke-width="1.2"/>
+<rect x="1021" y="228" width="3.5" height="28" rx="1.5" fill="#334155"/>
+<text x="1032" y="239" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#0f172a">OUTPUT</text>
+<text x="1032" y="254" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#64748b">Bin · AUR · OS</text>
+</svg>
