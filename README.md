@@ -1,18 +1,42 @@
-<img alt="vrdons, working with TypeScript, Rust and Linux." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/header-light.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/header-light.svg">
+  <img alt="vrdons, working with TypeScript, Rust and Linux." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/header-light.svg" width="100%">
+</picture>
 
 I write TypeScript and Rust on Arch Linux. Lately most of my time goes into Android kernels for MT6768 Xiaomi phones.
 
 In December I started moving my own projects to [GitLab](https://gitlab.com/vrdons), so some live there and some are still here. Org work stays wherever the org is.
 
-<img alt="GitHub and GitLab contributions, active days, commits and repositories." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/metrics-light.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/metrics-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/metrics-light.svg">
+  <img alt="GitHub and GitLab contributions, active days, commits and repositories." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/metrics-light.svg" width="100%">
+</picture>
 
-<img alt="Combined GitHub and GitLab contribution calendar for the last 12 months." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/calendar-light.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/calendar-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/calendar-light.svg">
+  <img alt="Contribution calendar for the last 12 months." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/calendar-light.svg" width="100%">
+</picture>
 
-<img alt="Languages across my own public repositories, kernel mirrors excluded." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/languages-light.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/languages-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/languages-light.svg">
+  <img alt="Language breakdown." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/languages-light.svg" width="100%">
+</picture>
 
-<img alt="Tools I use: languages, runtimes, databases and DevOps, plus Java and Kotlin, which I'm learning." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/stack-light.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/stack-light.svg">
+  <img alt="Tools I use." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/stack-light.svg" width="100%">
+</picture>
 
-<img alt="Discord profile for @irealvrdons." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/discord-light.svg" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/discord-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/discord-light.svg">
+  <img alt="Discord profile for @irealvrdons." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/discord-light.svg" width="100%">
+</picture>
 
 ## How this page updates
 

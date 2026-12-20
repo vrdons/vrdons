@@ -308,7 +308,7 @@ def build_metrics(theme_name: str, data: dict) -> str:
     p = _svg_open(
         W,
         H,
-        f"Cross-forge activity: {total_c} contributions ({gh_c} GitHub, {gl_c} GitLab), {data['calendar']['active_days']} active days.",
+        f"{total_c} contributions and {data['calendar']['active_days']} active days.",
     )
     p += _plate(t, W, H)
     p += _header_bar(t, "0x01", "Activity", "")
@@ -402,7 +402,7 @@ def build_calendar(theme_name: str, data: dict) -> str:
     p = _svg_open(
         W,
         H,
-        f"Combined GitHub and GitLab contribution calendar from {start_lbl} to {end_lbl}.",
+        "Contribution calendar.",
     )
     p += _plate(t, W, H)
     p += _header_bar(t, "0x02", "Contributions", "")
@@ -533,7 +533,7 @@ def build_languages(theme_name: str, data: dict) -> str:
     p = _svg_open(
         W,
         H,
-        "Language composition across authored public repositories (kernel mirrors and forks excluded).",
+        "Language composition.",
     )
     p += _plate(t, W, H)
     p += _header_bar(t, "0x03", "Languages", "")
