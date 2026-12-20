@@ -701,18 +701,10 @@ def build_discord(theme_name: str, data: dict) -> str:
     d = data.get("discord", {})
     user = d.get("username", "irealvrdons")
     display = d.get("display_name", "Project #19")
-    status = d.get("status", "offline").upper()
     activity = d.get("activity", "No active activity")
     activity_state = d.get("activity_state", "")
-    status_colors = {
-        "ONLINE": t["teal"],
-        "IDLE": t["rust"],
-        "DND": t["rust"],
-        "OFFLINE": t["ink3"],
-    }
-    status_color = status_colors.get(status, t["ink3"])
 
-    p = _svg_open(W, H, f"Discord profile for {display} (@{user}), status {status.lower()}, {activity}.")
+    p = _svg_open(W, H, f"Discord profile for {display} (@{user}), {activity}.")
     p += _plate(t, W, H)
     p += _header_bar(t, "0x05", "Discord", "LANYARD // LIVE PRESENCE")
 
@@ -734,9 +726,6 @@ def build_discord(theme_name: str, data: dict) -> str:
     tx = M + 58
     p.append('<text x="%d" y="%d" font-family="%s" font-size="17" font-weight="700" fill="%s">%s</text>' % (tx, 91, SANS, t["ink"], esc(display)))
     p.append('<text x="%d" y="%d" font-family="%s" font-size="12" fill="%s">@%s</text>' % (tx, 112, MONO, t["ink3"], esc(user)))
-    p.append('<circle cx="%d" cy="%d" r="4.5" fill="%s"/>' % (tx, 132, status_color))
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="11" font-weight="600" letter-spacing="0.08em" fill="%s">%s</text>' % (tx + 13, 136, MONO, status_color, status))
-
     # Activity sits in a separate measured panel so long titles remain readable.
     ax = 492
     p.append('<rect x="%d" y="%d" width="%d" height="74" rx="8" fill="%s" stroke="%s" stroke-width="1"/>' % (ax, 76, W - M - ax, t["surface"], t["line"]))

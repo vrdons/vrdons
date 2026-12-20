@@ -34,14 +34,20 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: python scripts/build.py
 
-      - name: Commit updated assets if changed
+      - name: Push updated assets to output branch
         run: |
-          if [ -z "$(git status --porcelain assets)" ]; then
+          git fetch origin output
+          git worktree add --detach /tmp/profile-output origin/output
+          cp assets/*.svg /tmp/profile-output/
+          cd /tmp/profile-output
+
+          if [ -z "$(git status --porcelain)" ]; then
             echo "No SVG changes detected."
             exit 0
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets
+          git add *.svg
           git commit -m "chore(assets): refresh profile SVGs"
-          git push
+          git push origin HEAD:output
