@@ -33,9 +33,9 @@ In December I started moving my own projects to [GitLab](https://gitlab.com/vrdo
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/discord-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/discord-light.svg">
-  <img alt="Discord profile for @irealvrdons." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/discord-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/profiles-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/profiles-light.svg">
+  <img alt="Discord and Telegram profiles for @irealvrdons, contact vrdons@proton.me." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/profiles-light.svg" width="100%">
 </picture>
 
 ## How this page updates

@@ -664,31 +664,153 @@ def build_stack(theme_name: str, data: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 6. Discord presence card (data supplied by Lanyard API)
+# 6. Profiles card (Discord presence via Lanyard + public Telegram page)
 # ---------------------------------------------------------------------------
-def build_discord(theme_name: str, data: dict) -> str:
-    t = THEMES[theme_name]
-    H = 250
-    d = data.get("discord", {})
-    user = d.get("username", "irealvrdons")
-    display = d.get("display_name", "Project #19")
-    avatar_data = d.get("avatar_data", "")
-
-    p = _svg_open(W, H, f"Discord profile for {display} (@{user}).")
-    p += _plate(t, W, H)
-    p += _header_bar(t, "0x05", "Discord", "PROFILE")
+def _profile_avatar(t: dict, cx: int, cy: int, r: int, data: dict, clip_id: str) -> list[str]:
+    out = []
+    avatar_data = data.get("avatar_data", "")
+    avatar_mime = data.get("avatar_mime", "image/png")
     if avatar_data:
-        p.append('<defs><clipPath id="discord-avatar"><circle cx="%d" cy="%d" r="48"/></clipPath></defs>' % (M + 48, 142))
-        p.append('<image x="%d" y="%d" width="96" height="96" preserveAspectRatio="xMidYMid slice" href="data:image/png;base64,%s" clip-path="url(#discord-avatar)"/>' % (M, 94, avatar_data))
-        p.append('<circle cx="%d" cy="%d" r="48" fill="none" stroke="%s" stroke-width="2"/>' % (M + 48, 142, t["line"]))
+        out.append(
+            '<defs><clipPath id="%s"><circle cx="%d" cy="%d" r="%d"/></clipPath></defs>'
+            % (clip_id, cx, cy, r)
+        )
+        out.append(
+            '<image x="%d" y="%d" width="%d" height="%d" preserveAspectRatio="xMidYMid slice" '
+            'href="data:%s;base64,%s" clip-path="url(#%s)"/>'
+            % (cx - r, cy - r, 2 * r, 2 * r, avatar_mime, avatar_data, clip_id)
+        )
     else:
-        p.append('<circle cx="%d" cy="%d" r="48" fill="%s" stroke="%s" stroke-width="2"/>' % (M + 48, 142, t["surface"], t["line"]))
-        p.append('<text x="%d" y="%d" font-family="%s" font-size="12" text-anchor="middle" fill="%s">NO AVATAR</text>' % (M + 48, 146, MONO, t["ink3"]))
+        out.append(
+            '<circle cx="%d" cy="%d" r="%d" fill="%s"/>'
+            % (cx, cy, r, t["surface"])
+        )
+        out.append(
+            '<text x="%d" y="%d" font-family="%s" font-size="11" text-anchor="middle" '
+            'fill="%s">NO AVATAR</text>' % (cx, cy + 4, MONO, t["ink3"])
+        )
+    out.append(
+        '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" stroke-width="2"/>'
+        % (cx, cy, r, t["line"])
+    )
+    return out
 
-    tx = M + 120
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="26" font-weight="700" fill="%s">%s</text>' % (tx, 135, SANS, t["ink"], esc(display)))
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="15" fill="%s">@%s</text>' % (tx, 163, MONO, t["ink3"], esc(user)))
+
+def build_profiles(theme_name: str, data: dict) -> str:
+    t = THEMES[theme_name]
+    H = 268
+    d = data.get("discord", {})
+    tg = data.get("telegram", {})
+    email = data.get("email", "")
+
+    discord_user = d.get("username", "irealvrdons")
+    discord_name = d.get("display_name", "Project #19")
+    tg_user = tg.get("username", "irealvrdons")
+    tg_name = tg.get("display_name", "Vrdons")
+
+    p = _svg_open(
+        W,
+        H,
+        f"Discord and Telegram profiles for {discord_name} and {tg_name}, contact {email}.",
+    )
+    p += _plate(t, W, H)
+    p += _header_bar(t, "0x05", "Profiles", "CONTACT")
+
+    col_w = (CONTENT - 48) / 2
+    col1 = M
+    col2 = M + col_w + 48
+    p.append(
+        '<line x1="%.1f" y1="80" x2="%.1f" y2="204" stroke="%s" stroke-width="1"/>'
+        % (M + col_w + 24, M + col_w + 24, t["line2"])
+    )
+
+    status = (d.get("status") or "offline").lower()
+    status_color = {
+        "online": t["teal"],
+        "idle": t["rust"],
+        "dnd": "#e5484d",
+    }.get(status, t["ink3"])
+    status_label = "do not disturb" if status == "dnd" else status
+    activity = d.get("activity") or ""
+    if activity == "No active activity":
+        activity = ""
+    discord_meta = status_label + (f" · {activity}" if activity else "")
+
+    columns = [
+        (
+            col1,
+            "DISCORD",
+            discord_name,
+            f"@{discord_user}",
+            status_color,
+            discord_meta,
+            d,
+            d.get("avatar_mime", "image/png"),
+            "discord-avatar",
+        ),
+        (
+            col2,
+            "TELEGRAM",
+            tg_name,
+            f"@{tg_user}",
+            t["accent"],
+            f"t.me/{tg_user}",
+            tg,
+            tg.get("avatar_mime", "image/jpeg"),
+            "telegram-avatar",
+        ),
+    ]
+
+    for (cx, label, name, handle, dot_color, meta, profile, mime, clip_id) in columns:
+        p.append(
+            '<text x="%d" y="86" font-family="%s" font-size="10.5" font-weight="600" '
+            'letter-spacing="0.08em" fill="%s">%s</text>'
+            % (cx, MONO, t["ink3"], esc(label))
+        )
+        p += _profile_avatar(
+            t,
+            cx + 46,
+            146,
+            46,
+            {"avatar_data": profile.get("avatar_data", ""), "avatar_mime": mime},
+            clip_id,
+        )
+        tx = cx + 114
+        p.append(
+            '<text x="%d" y="134" font-family="%s" font-size="24" font-weight="700" '
+            'fill="%s">%s</text>' % (tx, SANS, t["ink"], esc(name))
+        )
+        p.append(
+            '<text x="%d" y="160" font-family="%s" font-size="14.5" fill="%s">%s</text>'
+            % (tx, MONO, t["ink3"], esc(handle))
+        )
+        p.append(
+            '<circle cx="%d" cy="185" r="4" fill="%s"/>' % (tx + 4, dot_color)
+        )
+        p.append(
+            '<text x="%d" y="190" font-family="%s" font-size="12.5" fill="%s">%s</text>'
+            % (tx + 16, MONO, t["ink2"], esc(meta))
+        )
+
+    p.append(
+        '<line x1="%d" y1="218" x2="%d" y2="218" stroke="%s" stroke-width="1"/>'
+        % (M, W - M, t["line2"])
+    )
+    p.append(
+        '<text x="%d" y="244" font-family="%s" font-size="10.5" font-weight="600" '
+        'letter-spacing="0.08em" fill="%s">EMAIL</text>' % (M, MONO, t["ink3"])
+    )
+    p.append(
+        '<text x="%d" y="244" font-family="%s" font-size="13" fill="%s">%s</text>'
+        % (M + 64, MONO, t["ink"], esc(email))
+    )
+    p.append(
+        '<text x="%d" y="244" font-family="%s" font-size="11.5" fill="%s" '
+        'text-anchor="end">github.com/vrdons · gitlab.com/vrdons</text>'
+        % (W - M, MONO, t["ink3"])
+    )
     p.append("</svg>")
+    return "\n".join(p)
     return "\\n".join(p)
 
 
@@ -700,7 +822,7 @@ def render_all(data: dict) -> dict[str, str]:
         "calendar": build_calendar,
         "languages": build_languages,
         "stack": build_stack,
-        "discord": build_discord,
+        "profiles": build_profiles,
     }
     out = {}
     for name, fn in builders.items():

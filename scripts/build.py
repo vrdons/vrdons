@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch live GitHub + GitLab profile data and regenerate all 10 SVG assets.
+"""Fetch live GitHub + GitLab profile data and regenerate all 12 SVG assets.
 
 Uses Python's standard library only so CI requires no pip installs.
 Environment variables:
@@ -10,9 +10,11 @@ Environment variables:
 
 from datetime import datetime, timezone
 import base64
+import html
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import urllib.error
@@ -27,6 +29,9 @@ import assets  # noqa: E402
 GH_USER = "vrdons"
 GL_USER = "vrdons"
 DISCORD_ID = "1391139744276283422"
+TELEGRAM_USER = "irealvrdons"
+TELEGRAM_PUBLIC = "Vrdons"
+CONTACT_EMAIL = "vrdons@proton.me"
 
 # Upstream kernel trees & mirrors excluded from authored language / repo counts
 EXCLUDED_REPOS = {
@@ -254,6 +259,57 @@ def fetch_discord() -> dict:
         }
 
 
+def fetch_telegram() -> dict:
+    """Scrape the public t.me profile page for name and avatar."""
+    fallback = {
+        "username": TELEGRAM_USER,
+        "display_name": TELEGRAM_PUBLIC,
+        "avatar_data": "",
+        "avatar_mime": "image/jpeg",
+    }
+    try:
+        req = urllib.request.Request(
+            f"https://t.me/{TELEGRAM_USER}",
+            headers={"User-Agent": "Mozilla/5.0 (compatible; vrdons-profile)"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as response:
+            page = response.read().decode("utf-8", "replace")
+
+        title = re.search(
+            r'<div class="tgme_page_title"[^>]*>(.*?)</div>', page, re.S
+        )
+        name = ""
+        if title:
+            name = html.unescape(re.sub(r"<[^>]+>", "", title.group(1))).strip()
+        if name.startswith("Telegram: Contact"):
+            name = ""
+
+        avatar_data = ""
+        avatar_mime = "image/jpeg"
+        image = re.search(r'<meta property="og:image" content="([^"]+)"', page)
+        if image:
+            avatar_url = html.unescape(image.group(1))
+            if avatar_url.startswith("https://") and "t_logo" not in avatar_url:
+                avatar_req = urllib.request.Request(
+                    avatar_url, headers={"User-Agent": "vrdons-profile"}
+                )
+                with urllib.request.urlopen(avatar_req, timeout=15) as avatar_response:
+                    avatar_mime = (
+                        avatar_response.headers.get_content_type() or "image/jpeg"
+                    )
+                    avatar_data = base64.b64encode(avatar_response.read()).decode("ascii")
+
+        return {
+            "username": TELEGRAM_USER,
+            "display_name": name or TELEGRAM_PUBLIC,
+            "avatar_data": avatar_data,
+            "avatar_mime": avatar_mime,
+        }
+    except Exception as e:
+        print(f"[warn] Telegram profile fetch skipped: {e}", file=sys.stderr)
+        return fallback
+
+
 def build_dataset(gh: dict, gl: dict) -> dict:
     cc = gh["contributionsCollection"]
     gh_cal = cc["contributionCalendar"]
@@ -350,6 +406,8 @@ def build_dataset(gh: dict, gl: dict) -> dict:
         "org_names": org_names,
         "stack": STACK,
         "discord": fetch_discord(),
+        "telegram": fetch_telegram(),
+        "email": CONTACT_EMAIL,
     }
 
 
