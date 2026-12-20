@@ -225,6 +225,165 @@ def fetch_gitlab(token: str) -> dict:
     }
 
 
+def _fetch_image_b64(url: str, max_bytes: int = 2_000_000) -> tuple[str, str]:
+    """Download an image URL as base64 (returns empty string on failure)."""
+    if not url:
+        return "", "image/png"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "vrdons-profile"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            mime = resp.headers.get_content_type() or "image/png"
+            if not mime.startswith("image/"):
+                return "", "image/png"
+            raw = resp.read(max_bytes + 1)
+            if len(raw) > max_bytes:
+                return "", "image/png"
+            return base64.b64encode(raw).decode("ascii"), mime
+    except Exception:
+        return "", "image/png"
+
+
+def _resolve_discord_asset_urls(asset_ref: str, app_id: str, spotify_art: str = "") -> list[str]:
+    """Resolve a Discord RPC large_image/small_image reference into candidate URLs."""
+    if not asset_ref:
+        return []
+    if asset_ref.startswith("mp:external/"):
+        rest = asset_ref[len("mp:external/"):]
+        urls = [f"https://media.discordapp.net/external/{rest}"]
+        if "/https/" in rest:
+            urls.append("https://" + rest.split("/https/", 1)[1])
+        elif "/http/" in rest:
+            urls.append("http://" + rest.split("/http/", 1)[1])
+        return urls
+    if asset_ref.startswith("spotify:"):
+        urls = []
+        if spotify_art:
+            urls.append(spotify_art)
+        urls.append(f"https://i.scdn.co/image/{asset_ref.split(':', 1)[1]}")
+        return urls
+    if asset_ref.startswith("https://") or asset_ref.startswith("http://"):
+        return [asset_ref]
+    if app_id:
+        return [f"https://cdn.discordapp.com/app-assets/{app_id}/{asset_ref}.png?size=160"]
+    return []
+
+
+def _format_rpc_time(timestamps: dict | None) -> str:
+    if not timestamps:
+        return ""
+    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+    start = timestamps.get("start")
+    end = timestamps.get("end")
+    if isinstance(start, (int, float)) and isinstance(end, (int, float)) and end > start:
+        elapsed = max(0, int((now_ms - start) // 1000))
+        total = max(1, int((end - start) // 1000))
+        elapsed = min(elapsed, total)
+        return f"{elapsed // 60}:{elapsed % 60:02d} / {total // 60}:{total % 60:02d}"
+    if isinstance(start, (int, float)) and start > 0:
+        secs = max(0, int((now_ms - start) // 1000))
+        mins, rem_s = divmod(secs, 60)
+        hrs, mins = divmod(mins, 60)
+        if hrs > 0:
+            return f"{hrs}h {mins:02d}m elapsed"
+        if mins > 0:
+            return f"{mins}m {rem_s:02d}s elapsed"
+        return f"{rem_s}s elapsed"
+    if isinstance(end, (int, float)) and end > now_ms:
+        secs = int((end - now_ms) // 1000)
+        mins, rem_s = divmod(secs, 60)
+        hrs, mins = divmod(mins, 60)
+        return f"{hrs}h {mins:02d}m left" if hrs else f"{mins}m {rem_s:02d}s left"
+    return ""
+
+
+def _build_single_rpc(act: dict, spotify: dict) -> dict:
+    """Build one Discord RPC entry and download its icon assets."""
+    app_id = str(act.get("application_id") or "")
+    assets_obj = act.get("assets") or {}
+    spotify_art = spotify.get("album_art_url") or ""
+    is_spotify = ((act.get("name") or "").lower() == "spotify" or act.get("id") == "spotify:1") and bool(spotify)
+
+    kind_map = {
+        0: "PLAYING",
+        1: "STREAMING",
+        2: "LISTENING",
+        3: "WATCHING",
+        5: "COMPETING",
+    }
+    kind = kind_map.get(act.get("type"), "ACTIVE")
+    name = act.get("name") or "Activity"
+    details = (spotify.get("song") if is_spotify else None) or act.get("details") or ""
+    state = (
+        f"by {spotify['artist']}"
+        if is_spotify and spotify.get("artist")
+        else (act.get("state") or "")
+    )
+
+    large_urls = _resolve_discord_asset_urls(
+        assets_obj.get("large_image") or "", app_id, spotify_art
+    )
+    if not large_urls and spotify_art and is_spotify:
+        large_urls = [spotify_art]
+    if not large_urls and app_id:
+        try:
+            app_meta = _http_json(f"https://discord.com/api/v10/applications/{app_id}/rpc")
+            icon_hash = app_meta.get("icon")
+            if icon_hash:
+                large_urls = [f"https://cdn.discordapp.com/app-icons/{app_id}/{icon_hash}.png?size=160"]
+        except Exception:
+            pass
+
+    large_data, large_mime = "", "image/png"
+    for u in large_urls:
+        large_data, large_mime = _fetch_image_b64(u)
+        if large_data:
+            break
+
+    small_urls = _resolve_discord_asset_urls(
+        assets_obj.get("small_image") or "", app_id
+    )
+    small_data, small_mime = "", "image/png"
+    for u in small_urls:
+        small_data, small_mime = _fetch_image_b64(u)
+        if small_data:
+            break
+
+    return {
+        "kind": kind,
+        "name": name,
+        "is_spotify": is_spotify or (name.lower() == "spotify"),
+        "details": details,
+        "state": state,
+        "large_text": assets_obj.get("large_text") or (spotify.get("album") if is_spotify else "") or "",
+        "small_text": assets_obj.get("small_text") or "",
+        "large_image_data": large_data,
+        "large_image_mime": large_mime,
+        "small_image_data": small_data,
+        "small_image_mime": small_mime,
+        "elapsed": _format_rpc_time(act.get("timestamps") or (spotify.get("timestamps") if is_spotify else None)),
+    }
+
+
+def _fetch_rpc_activities(data: dict, limit: int = 9) -> list[dict]:
+    """Extract up to `limit` non-custom Discord RPC activities."""
+    activities = [a for a in (data.get("activities") or []) if a.get("type") != 4]
+    spotify = data.get("spotify") or {}
+    if data.get("listening_to_spotify") and spotify and not any(
+        (a.get("name") or "").lower() == "spotify" for a in activities
+    ):
+        activities.append(
+            {
+                "type": 2,
+                "name": "Spotify",
+                "details": spotify.get("song") or "",
+                "state": spotify.get("artist") or "",
+                "assets": {"large_image": f"spotify:{spotify.get('track_id', '')}"},
+                "timestamps": spotify.get("timestamps"),
+            }
+        )
+    return [_build_single_rpc(act, spotify) for act in activities[:limit]]
+
+
 def fetch_discord() -> dict:
     """Fetch the public Discord presence payload from Lanyard."""
     try:
@@ -232,21 +391,36 @@ def fetch_discord() -> dict:
         data = payload.get("data", {})
         user = data.get("discord_user", {})
         avatar_data = ""
+        avatar_mime = "image/png"
         avatar_hash = user.get("avatar")
         if avatar_hash:
             avatar_url = f"https://cdn.discordapp.com/avatars/{DISCORD_ID}/{avatar_hash}.png?size=256"
-            avatar_req = urllib.request.Request(avatar_url, headers={"User-Agent": "vrdons-profile"})
-            with urllib.request.urlopen(avatar_req, timeout=15) as avatar_response:
-                avatar_data = base64.b64encode(avatar_response.read()).decode("ascii")
-        activities = [a for a in data.get("activities", []) if a.get("type") != 4]
-        current = activities[0] if activities else {}
+            avatar_data, avatar_mime = _fetch_image_b64(avatar_url)
+
+        custom = next((a for a in (data.get("activities") or []) if a.get("type") == 4), {})
+        custom_emoji = custom.get("emoji") or {}
+        custom_emoji_data, custom_emoji_mime = "", "image/png"
+        if custom_emoji.get("id"):
+            custom_emoji_data, custom_emoji_mime = _fetch_image_b64(
+                f"https://cdn.discordapp.com/emojis/{custom_emoji['id']}.png?size=64"
+            )
+
+        rpcs = _fetch_rpc_activities(data, limit=9)
+        primary_rpc = rpcs[0] if rpcs else None
         return {
             "username": user.get("username", "irealvrdons"),
             "display_name": user.get("global_name") or user.get("display_name") or user.get("username", "irealvrdons"),
             "status": data.get("discord_status", "offline"),
-            "activity": current.get("name", "No active activity"),
-            "activity_state": current.get("details") or current.get("state") or "",
+            "custom_status": custom.get("state") or "",
+            "custom_emoji": "" if custom_emoji.get("id") else (custom_emoji.get("name") or ""),
+            "custom_emoji_data": custom_emoji_data,
+            "custom_emoji_mime": custom_emoji_mime,
+            "rpc": primary_rpc,
+            "rpcs": rpcs,
+            "activity": primary_rpc["name"] if primary_rpc else "No active activity",
+            "activity_state": (primary_rpc["details"] or primary_rpc["state"]) if primary_rpc else "",
             "avatar_data": avatar_data,
+            "avatar_mime": avatar_mime,
         }
     except Exception as e:
         print(f"[warn] Discord presence fetch skipped: {e}", file=sys.stderr)
@@ -254,9 +428,16 @@ def fetch_discord() -> dict:
             "username": "irealvrdons",
             "display_name": "Discord profile",
             "status": "offline",
+            "custom_status": "",
+            "custom_emoji": "",
+            "custom_emoji_data": "",
+            "custom_emoji_mime": "image/png",
+            "rpc": None,
+            "rpcs": [],
             "activity": "No active activity",
             "activity_state": "",
             "avatar_data": "",
+            "avatar_mime": "image/png",
         }
 
 

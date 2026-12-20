@@ -709,19 +709,47 @@ def _profile_avatar(t: dict, cx: int, cy: int, r: int, data: dict, clip_id: str)
     return out
 
 
+def _spotify_mark(cx: float, cy: float, r: float) -> list[str]:
+    s = r / 12.0
+    return [
+        '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#1db954"/>' % (cx, cy, r),
+        '<g transform="translate(%.1f %.1f) scale(%.4f)" fill="none" '
+        'stroke="#ffffff" stroke-linecap="round">' % (cx, cy, s),
+        '<path d="M-5.8,-2.2 C-1.8,-3.5 2.8,-3.1 6.2,-1.1" stroke-width="2.1"/>',
+        '<path d="M-4.8,0.8 C-1.5,-0.2 2.2,0.1 5.0,1.8" stroke-width="1.75"/>',
+        '<path d="M-3.8,3.6 C-1.1,2.8 1.8,3.0 3.9,4.3" stroke-width="1.45"/>',
+        "</g>",
+    ]
+
+
+def _trunc(text: str, limit: int) -> str:
+    text = str(text or "").strip()
+    if len(text) <= limit:
+        return text
+    return text[: max(1, limit - 1)].rstrip() + "\u2026"
+
+
 def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
-    H = 268
     d = data.get("discord", {})
     tg = data.get("telegram", {})
     email = data.get("email", "")
+    rpcs = (d.get("rpcs") or ([d["rpc"]] if d.get("rpc") else []))[:9]
+    rpc_rows = [rpcs[i : i + 3] for i in range(0, len(rpcs), 3)]
+    box_h = 82
+    row_gap = 12
+    H = (
+        218 + len(rpc_rows) * box_h + (len(rpc_rows) - 1) * row_gap + 66
+        if rpc_rows
+        else 268
+    )
 
     discord_user = d.get("username", "irealvrdons")
     discord_name = d.get("display_name", "Project #19")
     tg_user = tg.get("username", "irealvrdons")
     tg_name = tg.get("display_name", "Vrdons")
 
-    label = f"Discord and Telegram profiles for {discord_name} and {tg_name}, contact {email}."
+    aria_label = f"Discord and Telegram profiles for {discord_name} and {tg_name}, contact {email}."
     p = _header_bar(t, "0x05", "Profiles", "CONTACT")
 
     col_w = (CONTENT - 48) / 2
@@ -739,10 +767,14 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
         "dnd": "#e5484d",
     }.get(status, t["ink3"])
     status_label = "do not disturb" if status == "dnd" else status
-    activity = d.get("activity") or ""
-    if activity == "No active activity":
-        activity = ""
-    discord_meta = status_label + (f" · {activity}" if activity else "")
+    custom_status = (d.get("custom_status") or "").strip()
+    custom_emoji = (d.get("custom_emoji") or "").strip()
+    if custom_status and custom_emoji:
+        discord_meta = _trunc(f"{status_label} · {custom_emoji} {custom_status}", 46)
+    elif custom_status:
+        discord_meta = _trunc(f"{status_label} · {custom_status}", 46)
+    else:
+        discord_meta = status_label
 
     columns = [
         (
@@ -769,11 +801,11 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
         ),
     ]
 
-    for (cx, label, name, handle, dot_color, meta, profile, mime, clip_id) in columns:
+    for (cx, col_label, name, handle, dot_color, meta, profile, mime, clip_id) in columns:
         p.append(
             '<text x="%d" y="86" font-family="%s" font-size="10.5" font-weight="600" '
             'letter-spacing="0.08em" fill="%s">%s</text>'
-            % (cx, MONO, t["ink3"], esc(label))
+            % (cx, MONO, t["ink3"], esc(col_label))
         )
         p += _profile_avatar(
             t,
@@ -800,24 +832,223 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
             % (tx + 16, MONO, t["ink2"], esc(meta))
         )
 
+    if rpc_rows:
+        multi_row = len(rpcs) > 3
+        for r_idx, row in enumerate(rpc_rows):
+            box_y = 218 + r_idx * (box_h + row_gap)
+            n_cols = 3 if multi_row else len(row)
+            gap = 12 if n_cols == 3 else 14
+            card_w = (CONTENT - gap * (n_cols - 1)) / n_cols
+            for c_idx, rpc in enumerate(row):
+                idx = r_idx * 3 + c_idx
+                bx = M + c_idx * (card_w + gap)
+                bw = card_w
+                is_spotify = bool(rpc.get("is_spotify")) or (
+                    (rpc.get("name") or "").lower() == "spotify"
+                )
+                p.append(
+                    '<rect x="%.1f" y="%d" width="%.1f" height="%d" rx="10" fill="%s" '
+                    'stroke="%s" stroke-width="1"/>'
+                    % (bx, box_y, bw, box_h, t["surface"], t["line"])
+                )
+                isize = 58 if n_cols == 1 else (50 if n_cols == 2 else 46)
+                ix = bx + (14 if n_cols == 1 else 12)
+                iy = box_y + (box_h - isize) / 2
+                large_data = rpc.get("large_image_data", "")
+                large_mime = rpc.get("large_image_mime", "image/png")
+                lclip = f"rpc-large-clip-{idx}"
+                sclip = f"rpc-small-clip-{idx}"
+                if large_data:
+                    p.append(
+                        '<defs><clipPath id="%s"><rect x="%.1f" y="%.1f" width="%d" '
+                        'height="%d" rx="8"/></clipPath></defs>' % (lclip, ix, iy, isize, isize)
+                    )
+                    p.append(
+                        '<image x="%.1f" y="%.1f" width="%d" height="%d" preserveAspectRatio="xMidYMid slice" '
+                        'href="data:%s;base64,%s" clip-path="url(#%s)"/>'
+                        % (ix, iy, isize, isize, large_mime, large_data, lclip)
+                    )
+                    p.append(
+                        '<rect x="%.1f" y="%.1f" width="%d" height="%d" rx="8" fill="none" '
+                        'stroke="%s" stroke-width="1"/>' % (ix, iy, isize, isize, t["line"])
+                    )
+                elif is_spotify:
+                    p.append(
+                        '<rect x="%.1f" y="%.1f" width="%d" height="%d" rx="8" fill="%s" '
+                        'stroke="%s" stroke-width="1"/>'
+                        % (ix, iy, isize, isize, t["surface2"], t["line"])
+                    )
+                    p += _spotify_mark(ix + isize / 2, iy + isize / 2, isize * 0.34)
+                else:
+                    monogram = esc((rpc.get("name") or "RP")[:2].upper())
+                    p.append(
+                        '<rect x="%.1f" y="%.1f" width="%d" height="%d" rx="8" fill="%s" '
+                        'stroke="%s" stroke-width="1"/>'
+                        % (ix, iy, isize, isize, t["surface2"], t["line"])
+                    )
+                    p.append(
+                        '<text x="%.1f" y="%.1f" font-family="%s" font-size="%d" font-weight="700" '
+                        'text-anchor="middle" fill="%s">%s</text>'
+                        % (
+                            ix + isize / 2,
+                            iy + isize * 0.62,
+                            MONO,
+                            18 if n_cols == 1 else 15,
+                            t["accent"],
+                            monogram,
+                        )
+                    )
+
+                small_data = rpc.get("small_image_data", "")
+                small_mime = rpc.get("small_image_mime", "image/png")
+                sr = 11 if n_cols == 1 else (9 if n_cols == 2 else 8)
+                scx, scy = ix + isize - 3, iy + isize - 3
+                if small_data:
+                    p.append(
+                        '<circle cx="%.1f" cy="%.1f" r="%d" fill="%s"/>'
+                        % (scx, scy, sr + 2, t["surface"])
+                    )
+                    p.append(
+                        '<defs><clipPath id="%s"><circle cx="%.1f" cy="%.1f" r="%d"/>'
+                        '</clipPath></defs>' % (sclip, scx, scy, sr)
+                    )
+                    p.append(
+                        '<image x="%.1f" y="%.1f" width="%d" height="%d" preserveAspectRatio="xMidYMid slice" '
+                        'href="data:%s;base64,%s" clip-path="url(#%s)"/>'
+                        % (scx - sr, scy - sr, 2 * sr, 2 * sr, small_mime, small_data, sclip)
+                    )
+                    p.append(
+                        '<circle cx="%.1f" cy="%.1f" r="%d" fill="none" stroke="%s" stroke-width="1.2"/>'
+                        % (scx, scy, sr, t["line"])
+                    )
+                elif is_spotify and large_data:
+                    p.append(
+                        '<circle cx="%.1f" cy="%.1f" r="%d" fill="%s"/>'
+                        % (scx, scy, sr + 2, t["surface"])
+                    )
+                    p += _spotify_mark(scx, scy, sr)
+
+                kind = (rpc.get("kind") or "ACTIVE").upper()
+                if is_spotify:
+                    pill_bg = "#132a1e" if theme_name == "dark" else "#dcfce7"
+                    pill_fg = "#1ed760" if theme_name == "dark" else "#15803d"
+                elif kind == "STREAMING":
+                    pill_bg, pill_fg = t["rust_soft"], t["rust"]
+                else:
+                    pill_bg, pill_fg = t["accent_soft"], t["accent"]
+
+                line2 = rpc.get("details") or rpc.get("state") or ""
+                line3 = (
+                    rpc.get("state")
+                    if (rpc.get("details") and rpc.get("state"))
+                    else (rpc.get("large_text") if not rpc.get("state") else "")
+                )
+
+                if n_cols == 1:
+                    rtx = ix + isize + 24
+                    kind_w = max(56, int(len(kind) * 6.5 + 16))
+                    if line2 and line3:
+                        row1_y = box_y + 29
+                    elif line2:
+                        row1_y = box_y + 37
+                    else:
+                        row1_y = box_y + 46
+
+                    p.append(
+                        '<rect x="%.1f" y="%d" width="%d" height="19" rx="4" fill="%s"/>'
+                        % (rtx, row1_y - 14, kind_w, pill_bg)
+                    )
+                    p.append(
+                        '<text x="%.1f" y="%d" font-family="%s" font-size="9.5" font-weight="700" '
+                        'letter-spacing="0.06em" text-anchor="middle" fill="%s">%s</text>'
+                        % (rtx + kind_w / 2, row1_y - 1, MONO, pill_fg, esc(kind))
+                    )
+                    p.append(
+                        '<text x="%.1f" y="%d" font-family="%s" font-size="16.5" font-weight="700" '
+                        'fill="%s">%s</text>'
+                        % (rtx + kind_w + 10, row1_y + 1, SANS, t["ink"], esc(_trunc(rpc.get("name", ""), 48)))
+                    )
+                    if line2:
+                        p.append(
+                            '<text x="%.1f" y="%d" font-family="%s" font-size="13" fill="%s">%s</text>'
+                            % (rtx, row1_y + 23, SANS, t["ink2"], esc(_trunc(line2, 72)))
+                        )
+                    if line3:
+                        p.append(
+                            '<text x="%.1f" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>'
+                            % (rtx, row1_y + 41, MONO, t["ink3"], esc(_trunc(line3, 76)))
+                        )
+                    p.append(
+                        '<text x="%.1f" y="%d" font-family="%s" font-size="10" font-weight="600" '
+                        'letter-spacing="0.08em" text-anchor="end" fill="%s">DISCORD RPC</text>'
+                        % (bx + bw - 16, box_y + 33, MONO, t["ink3"])
+                    )
+                    if rpc.get("elapsed"):
+                        p.append(
+                            '<text x="%.1f" y="%d" font-family="%s" font-size="12" text-anchor="end" '
+                            'fill="%s">%s</text>'
+                            % (bx + bw - 16, box_y + 56, MONO, pill_fg, esc(rpc["elapsed"]))
+                        )
+                else:
+                    rtx = ix + isize + 16
+                    kind_w = max(50, int(len(kind) * 6.0 + 14))
+                    name_max = 38 if n_cols == 2 else 22
+                    detail_max = 48 if n_cols == 2 else 28
+                    sub_line = line2 or line3
+                    top_y = box_y + (26 if sub_line else 34)
+                    p.append(
+                        '<rect x="%.1f" y="%d" width="%d" height="17" rx="4" fill="%s"/>'
+                        % (rtx, top_y - 13, kind_w, pill_bg)
+                    )
+                    p.append(
+                        '<text x="%.1f" y="%d" font-family="%s" font-size="9" font-weight="700" '
+                        'letter-spacing="0.06em" text-anchor="middle" fill="%s">%s</text>'
+                        % (rtx + kind_w / 2, top_y - 1, MONO, pill_fg, esc(kind))
+                    )
+                    if rpc.get("elapsed"):
+                        p.append(
+                            '<text x="%.1f" y="%d" font-family="%s" font-size="10.5" text-anchor="end" '
+                            'fill="%s">%s</text>'
+                            % (bx + bw - 12, top_y - 1, MONO, pill_fg, esc(_trunc(rpc["elapsed"], 16)))
+                        )
+                    p.append(
+                        '<text x="%.1f" y="%d" font-family="%s" font-size="%s" font-weight="700" '
+                        'fill="%s">%s</text>'
+                        % (
+                            rtx,
+                            top_y + 20,
+                            SANS,
+                            "15" if n_cols == 2 else "14",
+                            t["ink"],
+                            esc(_trunc(rpc.get("name", ""), name_max)),
+                        )
+                    )
+                    if sub_line:
+                        p.append(
+                            '<text x="%.1f" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>'
+                            % (rtx, top_y + 39, MONO, t["ink2"], esc(_trunc(sub_line, detail_max)))
+                        )
+
+    div_y = H - 50
+    footer_y = H - 24
     p.append(
-        '<line x1="%d" y1="218" x2="%d" y2="218" stroke="%s" stroke-width="1"/>'
-        % (M, W - M, t["line2"])
+        '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="1"/>'
+        % (M, div_y, W - M, div_y, t["line2"])
     )
     p.append(
-        '<text x="%d" y="244" font-family="%s" font-size="10.5" font-weight="600" '
-        'letter-spacing="0.08em" fill="%s">EMAIL</text>' % (M, MONO, t["ink3"])
+        '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
+        'letter-spacing="0.08em" fill="%s">EMAIL</text>' % (M, footer_y, MONO, t["ink3"])
     )
     p.append(
-        '<text x="%d" y="244" font-family="%s" font-size="13" fill="%s">%s</text>'
-        % (M + 64, MONO, t["ink"], esc(email))
+        '<text x="%d" y="%d" font-family="%s" font-size="13" fill="%s">%s</text>'
+        % (M + 64, footer_y, MONO, t["ink"], esc(email))
     )
     p.append(
-        '<text x="%d" y="244" font-family="%s" font-size="11.5" fill="%s" '
+        '<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s" '
         'text-anchor="end">github.com/vrdons · gitlab.com/vrdons</text>'
-        % (W - M, MONO, t["ink3"])
+        % (W - M, footer_y, MONO, t["ink3"])
     )
-    return p, H, label
+    return p, H, aria_label
 
 
 def build_profiles(theme_name: str, data: dict) -> str:
