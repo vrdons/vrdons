@@ -697,46 +697,26 @@ def build_stack(theme_name: str, data: dict) -> str:
 # ---------------------------------------------------------------------------
 def build_discord(theme_name: str, data: dict) -> str:
     t = THEMES[theme_name]
-    H = 176
+    H = 250
     d = data.get("discord", {})
     user = d.get("username", "irealvrdons")
     display = d.get("display_name", "Project #19")
-    activity = d.get("activity", "No active activity")
-    activity_state = d.get("activity_state", "")
+    avatar_data = d.get("avatar_data", "")
 
-    p = _svg_open(W, H, f"Discord profile for {display} (@{user}), {activity}.")
+    p = _svg_open(W, H, f"Discord profile for {display} (@{user}).")
     p += _plate(t, W, H)
-    p += _header_bar(t, "0x05", "Discord", "LANYARD // LIVE PRESENCE")
-
-    # Discord mark, drawn with paths rather than an external icon.
-    dx, dy = M, 82
-    discord_path = (
-        f"M{dx + 3},{dy + 12} C{dx + 12},{dy + 4} {dx + 24},{dy + 4} {dx + 31},{dy + 10} "
-        f"C{dx + 37},{dy + 22} {dx + 36},{dy + 35} {dx + 31},{dy + 44} "
-        f"C{dx + 25},{dy + 49} {dx + 18},{dy + 52} {dx + 11},{dy + 48} "
-        f"C{dx + 5},{dy + 42} {dx + 1},{dy + 33} {dx + 1},{dy + 21} "
-        f"C{dx + 3},{dy + 12} Z"
-    )
-    p.append(f'<path d="{discord_path}" fill="{t["accent"]}"/>')
-    # Eyes and smile in the mark.
-    p.append('<circle cx="%d" cy="%d" r="2.5" fill="%s"/>' % (dx + 13, dy + 27, t["bg"]))
-    p.append('<circle cx="%d" cy="%d" r="2.5" fill="%s"/>' % (dx + 26, dy + 27, t["bg"]))
-    p.append('<path d="M%d,%d Q%d,%d %d,%d" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round"/>' % (dx + 12, dy + 36, dx + 19, dy + 41, dx + 27, dy + 36, t["bg"]))
-
-    tx = M + 58
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="17" font-weight="700" fill="%s">%s</text>' % (tx, 91, SANS, t["ink"], esc(display)))
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="12" fill="%s">@%s</text>' % (tx, 112, MONO, t["ink3"], esc(user)))
-    # Activity sits in a separate measured panel so long titles remain readable.
-    ax = 492
-    p.append('<rect x="%d" y="%d" width="%d" height="74" rx="8" fill="%s" stroke="%s" stroke-width="1"/>' % (ax, 76, W - M - ax, t["surface"], t["line"]))
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="10" font-weight="600" letter-spacing="0.08em" fill="%s">CURRENT ACTIVITY</text>' % (ax + 16, 96, MONO, t["ink3"]))
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="14" font-weight="600" fill="%s">%s</text>' % (ax + 16, 119, SANS, t["ink"], esc(activity[:52])))
-    if activity_state:
-        p.append('<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>' % (ax + 16, 139, MONO, t["ink2"], esc(activity_state[:64])))
+    p += _header_bar(t, "0x05", "Discord", "PROFILE")
+    if avatar_data:
+        p.append('<defs><clipPath id="discord-avatar"><circle cx="%d" cy="%d" r="48"/></clipPath></defs>' % (M + 48, 142))
+        p.append('<image x="%d" y="%d" width="96" height="96" preserveAspectRatio="xMidYMid slice" href="data:image/png;base64,%s" clip-path="url(#discord-avatar)"/>' % (M, 94, avatar_data))
+        p.append('<circle cx="%d" cy="%d" r="48" fill="none" stroke="%s" stroke-width="2"/>' % (M + 48, 142, t["line"]))
     else:
-        p.append('<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s">No activity reported</text>' % (ax + 16, 139, MONO, t["ink3"]))
+        p.append('<circle cx="%d" cy="%d" r="48" fill="%s" stroke="%s" stroke-width="2"/>' % (M + 48, 142, t["surface"], t["line"]))
+        p.append('<text x="%d" y="%d" font-family="%s" font-size="12" text-anchor="middle" fill="%s">NO AVATAR</text>' % (M + 48, 146, MONO, t["ink3"]))
 
-    p.append('<text x="%d" y="%d" font-family="%s" font-size="10.5" fill="%s">discord.com/users/1391139744276283422</text>' % (M, H - 18, MONO, t["ink3"]))
+    tx = M + 120
+    p.append('<text x="%d" y="%d" font-family="%s" font-size="26" font-weight="700" fill="%s">%s</text>' % (tx, 135, SANS, t["ink"], esc(display)))
+    p.append('<text x="%d" y="%d" font-family="%s" font-size="15" fill="%s">@%s</text>' % (tx, 163, MONO, t["ink3"], esc(user)))
     p.append("</svg>")
     return "\\n".join(p)
 

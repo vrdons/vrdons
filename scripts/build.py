@@ -9,6 +9,7 @@ Environment variables:
 """
 
 from datetime import datetime, timezone
+import base64
 import json
 import os
 from pathlib import Path
@@ -224,6 +225,13 @@ def fetch_discord() -> dict:
         payload = _http_json(f"https://api.lanyard.rest/v1/users/{DISCORD_ID}")
         data = payload.get("data", {})
         user = data.get("discord_user", {})
+        avatar_data = ""
+        avatar_hash = user.get("avatar")
+        if avatar_hash:
+            avatar_url = f"https://cdn.discordapp.com/avatars/{DISCORD_ID}/{avatar_hash}.png?size=256"
+            avatar_req = urllib.request.Request(avatar_url, headers={"User-Agent": "vrdons-profile"})
+            with urllib.request.urlopen(avatar_req, timeout=15) as avatar_response:
+                avatar_data = base64.b64encode(avatar_response.read()).decode("ascii")
         activities = [a for a in data.get("activities", []) if a.get("type") != 4]
         current = activities[0] if activities else {}
         return {
@@ -232,6 +240,7 @@ def fetch_discord() -> dict:
             "status": data.get("discord_status", "offline"),
             "activity": current.get("name", "No active activity"),
             "activity_state": current.get("details") or current.get("state") or "",
+            "avatar_data": avatar_data,
         }
     except Exception as e:
         print(f"[warn] Discord presence fetch skipped: {e}", file=sys.stderr)
@@ -241,6 +250,7 @@ def fetch_discord() -> dict:
             "status": "offline",
             "activity": "No active activity",
             "activity_state": "",
+            "avatar_data": "",
         }
 
 
