@@ -1,23 +1,40 @@
-<div align="center">
-  <img src="https://readme-typing-svg.herokuapp.com/?font=Fira+Code&pause=1000&color=0575E6&center=true&vCenter=true&random=true&width=435&lines=Backend+Developer;Building+the+future+in+2026" alt="Typing SVG" />
-</div>
+# vrdons
 
-## Tech Stack I Use
-
-- **Languages:** [<img src="https://skillicons.dev/icons?i=ts" width="16" height="16" alt="TypeScript" /> TypeScript](https://www.typescriptlang.org), [<img src="https://skillicons.dev/icons?i=js" width="16" height="16" alt="JavaScript" /> JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript), [<img src="https://skillicons.dev/icons?i=python" width="16" height="16" alt="Python" /> Python](https://www.python.org), [<img src="https://skillicons.dev/icons?i=go" width="16" height="16" alt="Go" /> Go](https://golang.org), [<img src="https://skillicons.dev/icons?i=rust" width="16" height="16" alt="Rust" /> Rust](https://www.rust-lang.org), [<img src="https://skillicons.dev/icons?i=c" width="16" height="16" alt="C" /> C](https://en.cppreference.com/w/c)
-- **Runtimes & Package Managers:** [<img src="https://skillicons.dev/icons?i=nodejs" width="16" height="16" alt="Node.js" /> Node.js](https://nodejs.org), [<img src="https://skillicons.dev/icons?i=bun" width="16" height="16" alt="Bun" /> Bun](https://bun.com), [<img src="https://skillicons.dev/icons?i=deno" width="16" height="16" alt="Deno" /> Deno](https://deno.land), [<img src="https://skillicons.dev/icons?i=pnpm" width="16" height="16" alt="pnpm" /> pnpm](https://pnpm.io)
-- **Databases:** [<img src="https://skillicons.dev/icons?i=postgres" width="16" height="16" alt="PostgreSQL" /> PostgreSQL](https://www.postgresql.org), [<img src="https://skillicons.dev/icons?i=mongodb" width="16" height="16" alt="MongoDB" /> MongoDB](https://www.mongodb.com), [<img src="https://skillicons.dev/icons?i=sqlite" width="16" height="16" alt="SQLite" /> SQLite](https://sqlite.org/)
-- **DevOps & Environment:** [<img src="https://skillicons.dev/icons?i=docker" width="16" height="16" alt="Docker" /> Docker](https://www.docker.com), [<img src="https://skillicons.dev/icons?i=linux" width="16" height="16" alt="Linux" /> Linux](https://www.kernel.org), [<img src="https://skillicons.dev/icons?i=git" width="16" height="16" alt="Git" /> Git](https://git-scm.com), [<img src="https://skillicons.dev/icons?i=githubactions" width="16" height="16" alt="GitHub Actions" /> GitHub Actions](https://github.com/features/actions)
-- **Currently Learning:** [<img src="https://skillicons.dev/icons?i=java" width="16" height="16" alt="Java" /> Java](https://dev.java), [<img src="https://skillicons.dev/icons?i=kotlin" width="16" height="16" alt="Kotlin" /> Kotlin](https://kotlinlang.org)
+Backend developer working with TypeScript and Rust on Linux. My public repos are split between GitHub and [GitLab](https://gitlab.com/vrdons), mostly CLI tools and Arch Linux packages.
 
 ---
 
-## GitHub Stats
+## Selected Work
+
+| Project | Stack | Description |
+| :--- | :--- | :--- |
+| [**evbunpack-rs**](https://gitlab.com/vrdons/evbunpack-rs) | Rust | Enigma Virtual Box unpacker ported from Python, recovering PE directories and virtual filesystem packages (hosted on GitLab). |
+| [**zKitap2Pdf**](https://github.com/vrdons/zKitap2Pdf) | Rust | Converts Fernus Z-Kitap executables into PDF pages using Ruffle. |
+| [**module-template**](https://github.com/vrdons/module-template) | TypeScript | Dual CJS/ESM TypeScript package starter configured with `tsup`, ESLint, and Prettier. |
+| [**aur-pkgs**](https://gitlab.com/vrdons/aur-pkgs) | Arch Linux | Personal AUR packages mirrored from GitLab, including `evbunpack` and `eta-touchdrv-git`. |
+
+---
+
+## Tech Stack
+
+| Category | Tools |
+| :--- | :--- |
+| **Languages** | [TypeScript](https://www.typescriptlang.org) · [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript) · [Python](https://www.python.org) · [Go](https://go.dev) · [Rust](https://www.rust-lang.org) · [C](https://en.cppreference.com/w/c) |
+| **Runtimes & Packages** | [Node.js](https://nodejs.org) · [Bun](https://bun.sh) · [Deno](https://deno.com) · [pnpm](https://pnpm.io) |
+| **Databases** | [PostgreSQL](https://www.postgresql.org) · [MongoDB](https://www.mongodb.com) · [SQLite](https://sqlite.org) |
+| **DevOps & Environment** | [Docker](https://www.docker.com) · [Linux](https://www.kernel.org) · [Git](https://git-scm.com) · [GitHub Actions](https://github.com/features/actions) |
+| **Currently Learning** | [Java](https://dev.java) · [Kotlin](https://kotlinlang.org) |
+
+---
+
+## GitHub Activity
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/vrdons/vrdons/refs/heads/output/stats.svg" alt="GitHub Stats" />
-  <img src="https://raw.githubusercontent.com/vrdons/vrdons/refs/heads/output/top-langs.svg" alt="Top Languages" />
+  <img height="165" src="https://raw.githubusercontent.com/vrdons/vrdons/refs/heads/output/stats.svg" alt="GitHub Stats" />
+  <img height="165" src="https://raw.githubusercontent.com/vrdons/vrdons/refs/heads/output/top-langs.svg" alt="Top Languages" />
 </div>
+
+<br />
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vrdons/vrdons/refs/heads/output/github-contribution-grid-snake-dark.svg">
@@ -31,14 +48,17 @@
 
 <div align="center">
   <a href="https://gitlab.com/vrdons">
-    <img src="https://skillicons.dev/icons?i=gitlab" alt="GitLab" />
+    <img src="https://img.shields.io/badge/GitLab-vrdons-161b22?style=for-the-badge&logo=gitlab&logoColor=FC6D26&labelColor=0d1117" alt="GitLab" />
   </a>
-  &nbsp;
   <a href="mailto:vrdons@proton.me">
-    <img src="https://img.shields.io/badge/ProtonMail-vrdons%40proton.me-6D4AFF?style=for-the-badge&logo=proton&logoColor=white" height="48" alt="Proton Mail" />
+    <img src="https://img.shields.io/badge/ProtonMail-vrdons%40proton.me-161b22?style=for-the-badge&logo=proton&logoColor=6D4AFF&labelColor=0d1117" alt="Proton Mail" />
   </a>
   <br /><br />
   <a href="https://discord.com/users/1391139744276283422">
-    <img src="https://lanyard.cnrad.dev/api/1391139744276283422?hideDiscrim=true&hideBadges=true&showDisplayName=true&bg=021B79" alt="Discord Status" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://lanyard.cnrad.dev/api/1391139744276283422?theme=dark&bg=161b22&borderRadius=8px&hideDiscrim=true&hideBadges=true&showDisplayName=true">
+      <source media="(prefers-color-scheme: light)" srcset="https://lanyard.cnrad.dev/api/1391139744276283422?theme=light&bg=f6f8fa&borderRadius=8px&hideDiscrim=true&hideBadges=true&showDisplayName=true">
+      <img src="https://lanyard.cnrad.dev/api/1391139744276283422?theme=dark&bg=161b22&borderRadius=8px&hideDiscrim=true&hideBadges=true&showDisplayName=true" alt="Discord Status" />
+    </picture>
   </a>
 </div>
