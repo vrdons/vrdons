@@ -102,13 +102,6 @@ query($login: String!) {
       nodes {
         name
         stargazerCount
-        stargazers(first: 100, orderBy: {field: STARRED_AT, direction: ASC}) {
-          totalCount
-          edges {
-            starredAt
-            node { login avatarUrl }
-          }
-        }
         languages(first: 15, orderBy: {field: SIZE, direction: DESC}) {
           edges {
             size
@@ -330,27 +323,71 @@ def _fetch_avatar(login: str) -> tuple[str, str]:
         return "", "image/png"
 
 
-def build_supporters(gh: dict) -> dict:
+def fetch_stargazers(token: str, repo_name: str) -> list[str]:
+    """List logins that starred a repo via public REST.
+
+    GITHUB_TOKEN (installation tokens) can get 403 on stargazers, so retry
+    anonymously; repos with zero stars are skipped by the caller.
+    """
+    logins: list[str] = []
+    for page in range(1, 6):
+        url = (
+            f"https://api.github.com/repos/{GH_USER}/{repo_name}/stargazers"
+            f"?per_page=100&page={page}"
+        )
+        accept = {"Accept": "application/vnd.github.star+json"}
+        try:
+            headers = dict(accept)
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            payload = _http_json(url, headers=headers)
+        except Exception as e:
+            if token:
+                try:
+                    payload = _http_json(url, headers=accept)
+                except Exception as e2:
+                    print(
+                        f"[warn] Stargazers skipped for {repo_name}: {e2}",
+                        file=sys.stderr,
+                    )
+                    break
+            else:
+                print(
+                    f"[warn] Stargazers skipped for {repo_name}: {e}",
+                    file=sys.stderr,
+                )
+                break
+        if not isinstance(payload, list) or not payload:
+            break
+        for item in payload:
+            login = item.get("login") or (item.get("user") or {}).get("login")
+            if login:
+                logins.append(login)
+        if len(payload) < 100:
+            break
+    return logins
+
+
+def build_supporters(gh: dict, token: str = "") -> dict:
     """Rank stargazers across owned public repos by how many repos they starred."""
     people: dict[str, dict] = {}
     repos = []
     total_stars = 0
     for repo in gh.get("repositories", {}).get("nodes", []):
-        stargazers = repo.get("stargazers") or {}
-        count = stargazers.get("totalCount", repo.get("stargazerCount", 0)) or 0
+        name = repo["name"]
+        count = repo.get("stargazerCount", 0) or 0
         total_stars += count
-        repos.append({"name": repo["name"], "stars": count})
-        for edge in stargazers.get("edges", []) or []:
-            login = (edge.get("node") or {}).get("login")
-            if not login:
-                continue
+        repos.append({"name": name, "stars": count})
+        if count <= 0:
+            continue
+        for login in fetch_stargazers(token, name):
             entry = people.setdefault(
                 login,
                 {"login": login, "stars": 0, "repos": []},
             )
             entry["stars"] += 1
-            if repo["name"] not in entry["repos"]:
-                entry["repos"].append(repo["name"])
+            if name not in entry["repos"]:
+                entry["repos"].append(name)
 
     people_list = sorted(
         people.values(), key=lambda p: (-p["stars"], p["login"].lower())
@@ -366,7 +403,7 @@ def build_supporters(gh: dict) -> dict:
     }
 
 
-def build_dataset(gh: dict, gl: dict) -> dict:
+def build_dataset(gh: dict, gl: dict, gh_token: str = "") -> dict:
     cc = gh["contributionsCollection"]
     gh_cal = cc["contributionCalendar"]
     gl_days = gl["calendar"]
@@ -463,7 +500,7 @@ def build_dataset(gh: dict, gl: dict) -> dict:
         "stack": STACK,
         "discord": fetch_discord(),
         "telegram": fetch_telegram(),
-        "supporters": build_supporters(gh),
+        "supporters": build_supporters(gh, gh_token),
         "email": CONTACT_EMAIL,
     }
 
@@ -474,7 +511,7 @@ def main() -> None:
 
     gh = fetch_github(gh_token)
     gl = fetch_gitlab(gl_token)
-    data = build_dataset(gh, gl)
+    data = build_dataset(gh, gl, gh_token)
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     rendered = assets.render_all(data)
