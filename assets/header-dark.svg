@@ -16,7 +16,7 @@
 <line x1="162" y1="212.3" x2="652" y2="212.3" stroke="#253244" stroke-width="1"/>
 <text x="48" y="248.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#e6edf6">Backend developer · TypeScript, Rust &amp; Linux</text>
 <text x="48" y="274.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.5" fill="#a4b4c8">PE unpacking · Bedrock networking · Arch &amp; MT6768 tooling</text>
-<text x="48" y="316" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6d8099">HANDLE: @vrdons   ·   ORGS: 8   ·   PUBLIC REPOS: 4 GH / 4 GL</text>
+<text x="48" y="316" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6d8099">HANDLE: @vrdons   ·   ORGS: 6   ·   PUBLIC REPOS: 4 GH / 4 GL</text>
 <rect x="696" y="76" width="456" height="232" rx="10" fill="#121a24" stroke="#253244" stroke-width="1.2"/>
 <text x="714" y="100" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#6d8099">SECTION MAP // ACTIVE DOMAINS</text>
 <text x="1134" y="100" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#58a6ff" text-anchor="end">REV 2026.12.20</text>
@@ -47,7 +47,7 @@
 <rect x="714" y="194" width="124" height="42" rx="6" fill="#0c1118" stroke="#253244" stroke-width="1.2"/>
 <rect x="715" y="201" width="3.5" height="28" rx="1.5" fill="#58a6ff"/>
 <text x="726" y="212" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#e6edf6">GITHUB</text>
-<text x="726" y="227" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#6d8099">4 repos · 6 orgs</text>
+<text x="726" y="227" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" fill="#6d8099">4 repos · 4 orgs</text>
 <rect x="714" y="248" width="124" height="42" rx="6" fill="#0c1118" stroke="#253244" stroke-width="1.2"/>
 <rect x="715" y="255" width="3.5" height="28" rx="1.5" fill="#e5894b"/>
 <text x="726" y="266" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="700" fill="#e6edf6">GITLAB</text>
