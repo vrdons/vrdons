@@ -385,7 +385,7 @@
 <rect x="1111.7" y="172.0" width="15.5" height="15.5" rx="3" fill="#3b8bfd"/>
 <rect x="1111.7" y="191.5" width="15.5" height="15.5" rx="3" fill="#2058a1"/>
 <rect x="1111.7" y="211.0" width="15.5" height="15.5" rx="3" fill="#3b8bfd"/>
-<rect x="1131.8" y="94.0" width="15.5" height="15.5" rx="3" fill="#2058a1"/>
+<rect x="1131.8" y="94.0" width="15.5" height="15.5" rx="3" fill="#3b8bfd"/>
 <rect x="808.2" y="131.8" width="17.9" height="17.9" rx="3.5" fill="none" stroke="#e5894b" stroke-width="1.6"/>
 <text x="48" y="240" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#6d8099">Longest streak: 13 days  ·  Peak day: 104 (2026-09-01)  ·  GitLab mirror spikes excluded</text>
 <text x="978" y="240" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#6d8099">Less</text>
