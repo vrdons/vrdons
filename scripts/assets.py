@@ -127,13 +127,13 @@ def build_header(theme_name: str, data: dict) -> str:
     )
     p.append(
         '<text x="%d" y="39" font-family="%s" font-size="11.5" font-weight="600" '
-        'letter-spacing="0.1em" fill="%s">SHEET 00 // PROFILE BLUEPRINT</text>'
+        'letter-spacing="0.1em" fill="%s">VRDONS // PROFILE</text>'
         % (M + 16, MONO, t["ink3"])
     )
     p.append(
         '<text x="%d" y="39" font-family="%s" font-size="11.5" letter-spacing="0.06em" '
-        'fill="%s" text-anchor="end">%s  ·  GITHUB + GITLAB  ·  SINCE %s</text>'
-        % (W - M, MONO, t["ink3"], esc(loc), esc(since))
+        'fill="%s" text-anchor="end">%s</text>'
+        % (W - M, MONO, t["ink3"], esc(loc))
     )
     p.append(
         '<line x1="%d" y1="54" x2="%d" y2="54" stroke="%s" stroke-width="1"/>'
@@ -311,12 +311,7 @@ def build_metrics(theme_name: str, data: dict) -> str:
         f"Cross-forge activity: {total_c} contributions ({gh_c} GitHub, {gl_c} GitLab), {data['calendar']['active_days']} active days.",
     )
     p += _plate(t, W, H)
-    p += _header_bar(
-        t,
-        "0x01",
-        "Activity Overview",
-        "GitHub + GitLab · last 12 months · mirror imports excluded",
-    )
+    p += _header_bar(t, "0x01", "Activity", "")
 
     cols = [
         (
@@ -410,12 +405,7 @@ def build_calendar(theme_name: str, data: dict) -> str:
         f"Combined GitHub and GitLab contribution calendar from {start_lbl} to {end_lbl}.",
     )
     p += _plate(t, W, H)
-    p += _header_bar(
-        t,
-        "0x02",
-        "Contribution Calendar",
-        f"{start_lbl} -> {end_lbl} · combined GH + GL daily activity",
-    )
+    p += _header_bar(t, "0x02", "Contributions", "")
 
     # Grid geometry
     left_pad = 36
@@ -499,7 +489,7 @@ def build_calendar(theme_name: str, data: dict) -> str:
     fy = H - 24
     p.append(
         '<text x="%d" y="%d" font-family="%s" font-size="11" fill="%s">'
-        'Longest streak: %d days  ·  Peak day: %d (%s)  ·  GitLab mirror spikes excluded</text>'
+        'Longest streak: %d days  ·  Peak day: %d (%s)</text>'
         % (
             M,
             fy,
@@ -546,12 +536,7 @@ def build_languages(theme_name: str, data: dict) -> str:
         "Language composition across authored public repositories (kernel mirrors and forks excluded).",
     )
     p += _plate(t, W, H)
-    p += _header_bar(
-        t,
-        "0x03",
-        "Language Breakdown",
-        "authored public repos · kernel-6.6 & upstream mirrors excluded",
-    )
+    p += _header_bar(t, "0x03", "Languages", "")
 
     # Stacked proportion bar (omit negligible <0.5% slivers)
     bar_y = 82
@@ -609,16 +594,7 @@ def build_languages(theme_name: str, data: dict) -> str:
         '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="1"/>'
         % (M, div_y, W - M, div_y, t["line2"])
     )
-    orgs_text = " · ".join(data["org_names"])
-    p.append(
-        '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
-        'letter-spacing="0.08em" fill="%s">ORGANIZATIONS &amp; GROUPS</text>'
-        % (M, div_y + 24, MONO, t["ink3"])
-    )
-    p.append(
-        '<text x="%d" y="%d" font-family="%s" font-size="12.5" fill="%s">%s</text>'
-        % (M, div_y + 46, MONO, t["ink2"], esc(orgs_text))
-    )
+    # The language rows are intentionally the only footer content.
 
     p.append("</svg>")
     return "\n".join(p)
@@ -640,12 +616,7 @@ def build_stack(theme_name: str, data: dict) -> str:
         "Technical stack: languages, runtimes, databases, DevOps tools, and currently learning.",
     )
     p += _plate(t, W, H)
-    p += _header_bar(
-        t,
-        "0x04",
-        "Stack & Environment",
-        "daily drivers · dashed = currently learning",
-    )
+    p += _header_bar(t, "0x04", "Stack", "")
 
     for idx, row in enumerate(rows):
         ry = top_y + idx * row_h
