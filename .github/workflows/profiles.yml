@@ -1,0 +1,69 @@
+name: refresh profiles
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/assets.py"
+      - "scripts/build.py"
+      - "scripts/theme.py"
+      - ".github/workflows/profiles.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profiles
+  cancel-in-progress: true
+
+jobs:
+  refresh-profiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild Discord and Telegram profile SVGs
+        continue-on-error: true
+        run: python scripts/build.py --only profiles
+
+      - name: Push updated profiles SVGs to profiles branch
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f assets/profiles-dark.svg ] || [ ! -f assets/profiles-light.svg ]; then
+            echo "Profiles SVGs not generated; skipping push."
+            exit 0
+          fi
+
+          git fetch origin profiles --depth=1 2>/dev/null || true
+          if git show-ref --verify --quiet refs/remotes/origin/profiles; then
+            mkdir -p /tmp/existing-profiles
+            git show origin/profiles:profiles-dark.svg > /tmp/existing-profiles/profiles-dark.svg 2>/dev/null || true
+            git show origin/profiles:profiles-light.svg > /tmp/existing-profiles/profiles-light.svg 2>/dev/null || true
+            if cmp -s assets/profiles-dark.svg /tmp/existing-profiles/profiles-dark.svg && \
+               cmp -s assets/profiles-light.svg /tmp/existing-profiles/profiles-light.svg; then
+              echo "Profiles unchanged; skipping push."
+              exit 0
+            fi
+          fi
+
+          mkdir -p /tmp/profiles-output
+          cp assets/profiles-dark.svg assets/profiles-light.svg /tmp/profiles-output/
+          cd /tmp/profiles-output
+          git init -q
+          git checkout -q --orphan profiles
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profiles-dark.svg profiles-light.svg
+          git commit -q -m "chore(assets): refresh profiles SVGs [skip ci]"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -q --force origin profiles

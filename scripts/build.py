@@ -9,6 +9,7 @@ Environment variables:
 """
 
 from datetime import datetime, timezone
+import argparse
 import base64
 import html
 import json
@@ -505,7 +506,36 @@ def build_dataset(gh: dict, gl: dict, gh_token: str = "") -> dict:
     }
 
 
+def build_profiles_dataset() -> dict:
+    return {
+        "discord": fetch_discord(),
+        "telegram": fetch_telegram(),
+        "email": CONTACT_EMAIL,
+    }
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Build profile SVG assets.")
+    parser.add_argument(
+        "--only",
+        choices=("all", "profiles"),
+        default="all",
+        help="Build all SVGs (default) or only the Discord/Telegram profiles card.",
+    )
+    args = parser.parse_args()
+
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    if args.only == "profiles":
+        data = build_profiles_dataset()
+        rendered = assets.render_profiles(data)
+        for fname, svg in rendered.items():
+            (ASSETS_DIR / fname).write_text(svg + "\n", encoding="utf-8")
+        print(
+            f"Built {len(rendered)} profile SVGs -> {ASSETS_DIR} | "
+            f"discord={data['discord']['status']} | telegram={data['telegram']['display_name']}"
+        )
+        return
+
     gh_token = _get_gh_token()
     gl_token = os.environ.get("GITLAB_TOKEN", "").strip()
 
@@ -513,7 +543,6 @@ def main() -> None:
     gl = fetch_gitlab(gl_token)
     data = build_dataset(gh, gl, gh_token)
 
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     rendered = assets.render_all(data)
     for fname, svg in rendered.items():
         (ASSETS_DIR / fname).write_text(svg + "\n", encoding="utf-8")

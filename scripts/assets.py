@@ -994,6 +994,14 @@ def build_supporters(theme_name: str, data: dict) -> str:
     return _standalone(THEMES[theme_name], h, label, body)
 
 
+def render_profiles(data: dict) -> dict[str, str]:
+    """Return mapping of filename -> SVG text for the Discord/Telegram card."""
+    return {
+        f"profiles-{theme_name}.svg": build_profiles(theme_name, data)
+        for theme_name in ("dark", "light")
+    }
+
+
 def render_all(data: dict) -> dict[str, str]:
     """Return mapping of filename -> SVG text for every card plus full profile."""
     builders = {
@@ -1002,13 +1010,13 @@ def render_all(data: dict) -> dict[str, str]:
         "calendar": build_calendar,
         "languages": build_languages,
         "stack": build_stack,
-        "profiles": build_profiles,
         "supporters": build_supporters,
     }
     out = {}
     for name, fn in builders.items():
         for theme_name in ("dark", "light"):
             out[f"{name}-{theme_name}.svg"] = fn(theme_name, data)
+    out.update(render_profiles(data))
     for theme_name in ("dark", "light"):
         out[f"profile-{theme_name}.svg"] = build_profile(theme_name, data)
     return out

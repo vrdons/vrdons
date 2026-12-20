@@ -33,9 +33,9 @@ In December I started moving my own projects to [GitLab](https://gitlab.com/vrdo
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/profiles-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/profiles-light.svg">
-  <img alt="Discord and Telegram profiles for @irealvrdons, contact vrdons@proton.me." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/profiles-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/profiles/profiles-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/profiles/profiles-light.svg">
+  <img alt="Discord and Telegram profiles for @irealvrdons, contact vrdons@proton.me." src="https://github.com/vrdons/vrdons/raw/refs/heads/profiles/profiles-light.svg" width="100%">
 </picture>
 
 <picture>
@@ -46,7 +46,7 @@ In December I started moving my own projects to [GitLab](https://gitlab.com/vrdo
 
 ## How this page updates
 
-The images are SVGs drawn by [`scripts/build.py`](scripts/build.py) from GitHub and GitLab API data. A [workflow](.github/workflows/refresh.yml) reruns it every 6 hours and publishes the generated files to the [`output`](https://github.com/vrdons/vrdons/tree/output) branch.
+The images are SVGs drawn by [`scripts/build.py`](scripts/build.py) from GitHub and GitLab API data. A [workflow](.github/workflows/refresh.yml) reruns it every 6 hours and publishes the generated files to the [`output`](https://github.com/vrdons/vrdons/tree/output) branch, while a separate [profiles workflow](.github/workflows/profiles.yml) refreshes Discord/Telegram presence every 15 minutes on the [`profiles`](https://github.com/vrdons/vrdons/tree/profiles) branch.
 
 ## Contact
 
