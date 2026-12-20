@@ -25,6 +25,7 @@ import assets  # noqa: E402
 
 GH_USER = "vrdons"
 GL_USER = "vrdons"
+DISCORD_ID = "1391139744276283422"
 
 # Upstream kernel trees & mirrors excluded from authored language / repo counts
 EXCLUDED_REPOS = {
@@ -217,6 +218,32 @@ def fetch_gitlab(token: str) -> dict:
     }
 
 
+def fetch_discord() -> dict:
+    """Fetch the public Discord presence payload from Lanyard."""
+    try:
+        payload = _http_json(f"https://api.lanyard.rest/v1/users/{DISCORD_ID}")
+        data = payload.get("data", {})
+        user = data.get("discord_user", {})
+        activities = [a for a in data.get("activities", []) if a.get("type") != 4]
+        current = activities[0] if activities else {}
+        return {
+            "username": user.get("username", "irealvrdons"),
+            "display_name": user.get("global_name") or user.get("display_name") or user.get("username", "irealvrdons"),
+            "status": data.get("discord_status", "offline"),
+            "activity": current.get("name", "No active activity"),
+            "activity_state": current.get("details") or current.get("state") or "",
+        }
+    except Exception as e:
+        print(f"[warn] Discord presence fetch skipped: {e}", file=sys.stderr)
+        return {
+            "username": "irealvrdons",
+            "display_name": "Discord profile",
+            "status": "offline",
+            "activity": "No active activity",
+            "activity_state": "",
+        }
+
+
 def build_dataset(gh: dict, gl: dict) -> dict:
     cc = gh["contributionsCollection"]
     gh_cal = cc["contributionCalendar"]
@@ -312,6 +339,7 @@ def build_dataset(gh: dict, gl: dict) -> dict:
         "languages": languages,
         "org_names": org_names,
         "stack": STACK,
+        "discord": fetch_discord(),
     }
 
 
