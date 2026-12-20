@@ -49,6 +49,14 @@ def _plate(t: dict, w: int, h: int, grid: bool = False) -> list[str]:
     return out
 
 
+def _standalone(
+    theme: dict, h: int, label: str, body: list[str], grid: bool = False
+) -> str:
+    return "\n".join(
+        _svg_open(W, h, label) + _plate(theme, W, h, grid=grid) + body + ["</svg>"]
+    )
+
+
 def _crosshair(x: float, y: float, color: str, size: float = 5) -> str:
     return (
         '<path d="M%.1f,%.1f H%.1f M%.1f,%.1f V%.1f" '
@@ -96,7 +104,9 @@ def _fmt_kb(b: int) -> str:
 # ---------------------------------------------------------------------------
 # 1. Hero Blueprint Header
 # ---------------------------------------------------------------------------
-def build_header(theme_name: str, data: dict) -> str:
+def _header_body(
+    theme_name: str, data: dict, full_corners: bool = True
+) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
     H = 348
     since = datetime.strptime(data["created_at"][:10], "%Y-%m-%d").strftime("%b %Y").upper()
@@ -107,18 +117,18 @@ def build_header(theme_name: str, data: dict) -> str:
     gl_groups = data["counts"]["gl_groups"]
     org_count = data["counts"]["orgs"]
 
-    p = _svg_open(
-        W,
-        H,
-        f"vrdons — Backend developer working with TypeScript, Rust, and Linux across GitHub and GitLab ({loc}).",
+    label = (
+        "vrdons — Backend developer working with TypeScript, Rust, and Linux "
+        f"across GitHub and GitLab ({loc})."
     )
-    p += _plate(t, W, H, grid=True)
+    p: list[str] = []
 
     # Corner drafting crosshairs
     p.append(_crosshair(22, 22, t["line"]))
     p.append(_crosshair(W - 22, 22, t["line"]))
-    p.append(_crosshair(22, H - 22, t["line"]))
-    p.append(_crosshair(W - 22, H - 22, t["line"]))
+    if full_corners:
+        p.append(_crosshair(22, H - 22, t["line"]))
+        p.append(_crosshair(W - 22, H - 22, t["line"]))
 
     # Top drafting strip
     p.append(
@@ -288,14 +298,18 @@ def build_header(theme_name: str, data: dict) -> str:
             % (nx + 12, n_y + 33, MONO, t["ink3"], esc(bot_lbl))
         )
 
-    p.append("</svg>")
-    return "\n".join(p)
+    return p, H, label
+
+
+def build_header(theme_name: str, data: dict) -> str:
+    body, h, label = _header_body(theme_name, data)
+    return _standalone(THEMES[theme_name], h, label, body, grid=True)
 
 
 # ---------------------------------------------------------------------------
 # 2. Cross-Forge Activity KPI Plate
 # ---------------------------------------------------------------------------
-def build_metrics(theme_name: str, data: dict) -> str:
+def _metrics_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
     H = 192
     c = data["counts"]
@@ -305,13 +319,8 @@ def build_metrics(theme_name: str, data: dict) -> str:
     best = data["calendar"]["best_day"]
     best_date = datetime.strptime(best["date"], "%Y-%m-%d").strftime("%b %d, %Y")
 
-    p = _svg_open(
-        W,
-        H,
-        f"{total_c} contributions and {data['calendar']['active_days']} active days.",
-    )
-    p += _plate(t, W, H)
-    p += _header_bar(t, "0x01", "Activity", "")
+    label = f"{total_c} contributions and {data['calendar']['active_days']} active days."
+    p = _header_bar(t, "0x01", "Activity", "")
 
     cols = [
         (
@@ -383,14 +392,18 @@ def build_metrics(theme_name: str, data: dict) -> str:
                 % (tx, base_y + 88, col)
             )
 
-    p.append("</svg>")
-    return "\n".join(p)
+    return p, H, label
+
+
+def build_metrics(theme_name: str, data: dict) -> str:
+    body, h, label = _metrics_body(theme_name, data)
+    return _standalone(THEMES[theme_name], h, label, body)
 
 
 # ---------------------------------------------------------------------------
 # 3. Unified GitHub + GitLab Contribution Heatmap
 # ---------------------------------------------------------------------------
-def build_calendar(theme_name: str, data: dict) -> str:
+def _calendar_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
     H = 264
     cal = data["calendar"]
@@ -399,13 +412,8 @@ def build_calendar(theme_name: str, data: dict) -> str:
     start_lbl = datetime.strptime(cal["start_date"], "%Y-%m-%d").strftime("%b %Y")
     end_lbl = datetime.strptime(cal["end_date"], "%Y-%m-%d").strftime("%b %Y")
 
-    p = _svg_open(
-        W,
-        H,
-        "Contribution calendar.",
-    )
-    p += _plate(t, W, H)
-    p += _header_bar(t, "0x02", "Contributions", "")
+    label = "Contribution calendar."
+    p = _header_bar(t, "0x02", "Contributions", "")
 
     # Grid geometry
     left_pad = 36
@@ -517,26 +525,25 @@ def build_calendar(theme_name: str, data: dict) -> str:
         % (lx + 5 * 16 + 6, fy, MONO, t["ink3"])
     )
 
-    p.append("</svg>")
-    return "\n".join(p)
+    return p, H, label
+
+
+def build_calendar(theme_name: str, data: dict) -> str:
+    body, h, label = _calendar_body(theme_name, data)
+    return _standalone(THEMES[theme_name], h, label, body)
 
 
 # ---------------------------------------------------------------------------
 # 4. Language Composition & Forge Split
 # ---------------------------------------------------------------------------
-def build_languages(theme_name: str, data: dict) -> str:
+def _languages_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
     H = 270
     langs = data["languages"]  # list of {name, bytes, pct}
     total_bytes = sum(item["bytes"] for item in langs) or 1
 
-    p = _svg_open(
-        W,
-        H,
-        "Language composition.",
-    )
-    p += _plate(t, W, H)
-    p += _header_bar(t, "0x03", "Languages", "")
+    label = "Language composition."
+    p = _header_bar(t, "0x03", "Languages", "")
 
     # Stacked proportion bar (omit negligible <0.5% slivers)
     bar_y = 82
@@ -596,27 +603,29 @@ def build_languages(theme_name: str, data: dict) -> str:
     )
     # The language rows are intentionally the only footer content.
 
-    p.append("</svg>")
-    return "\n".join(p)
+    return p, H, label
+
+
+def build_languages(theme_name: str, data: dict) -> str:
+    body, h, label = _languages_body(theme_name, data)
+    return _standalone(THEMES[theme_name], h, label, body)
 
 
 # ---------------------------------------------------------------------------
 # 5. Stack & Environment Specification Plate
 # ---------------------------------------------------------------------------
-def build_stack(theme_name: str, data: dict) -> str:
+def _stack_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
     rows = data["stack"]
     row_h = 36
     top_y = 74
     H = top_y + len(rows) * row_h + 20
 
-    p = _svg_open(
-        W,
-        H,
-        "Technical stack: languages, runtimes, databases, DevOps tools, and currently learning.",
+    label = (
+        "Technical stack: languages, runtimes, databases, DevOps tools, "
+        "and currently learning."
     )
-    p += _plate(t, W, H)
-    p += _header_bar(t, "0x04", "Stack", "")
+    p = _header_bar(t, "0x04", "Stack", "")
 
     for idx, row in enumerate(rows):
         ry = top_y + idx * row_h
@@ -659,8 +668,12 @@ def build_stack(theme_name: str, data: dict) -> str:
             )
             px += pw + 8
 
-    p.append("</svg>")
-    return "\n".join(p)
+    return p, H, label
+
+
+def build_stack(theme_name: str, data: dict) -> str:
+    body, h, label = _stack_body(theme_name, data)
+    return _standalone(THEMES[theme_name], h, label, body)
 
 
 # ---------------------------------------------------------------------------
@@ -696,7 +709,7 @@ def _profile_avatar(t: dict, cx: int, cy: int, r: int, data: dict, clip_id: str)
     return out
 
 
-def build_profiles(theme_name: str, data: dict) -> str:
+def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
     H = 268
     d = data.get("discord", {})
@@ -708,13 +721,8 @@ def build_profiles(theme_name: str, data: dict) -> str:
     tg_user = tg.get("username", "irealvrdons")
     tg_name = tg.get("display_name", "Vrdons")
 
-    p = _svg_open(
-        W,
-        H,
-        f"Discord and Telegram profiles for {discord_name} and {tg_name}, contact {email}.",
-    )
-    p += _plate(t, W, H)
-    p += _header_bar(t, "0x05", "Profiles", "CONTACT")
+    label = f"Discord and Telegram profiles for {discord_name} and {tg_name}, contact {email}."
+    p = _header_bar(t, "0x05", "Profiles", "CONTACT")
 
     col_w = (CONTENT - 48) / 2
     col1 = M
@@ -809,13 +817,185 @@ def build_profiles(theme_name: str, data: dict) -> str:
         'text-anchor="end">github.com/vrdons · gitlab.com/vrdons</text>'
         % (W - M, MONO, t["ink3"])
     )
-    p.append("</svg>")
-    return "\n".join(p)
-    return "\\n".join(p)
+    return p, H, label
+
+
+def build_profiles(theme_name: str, data: dict) -> str:
+    body, h, label = _profiles_body(theme_name, data)
+    return _standalone(THEMES[theme_name], h, label, body)
+
+
+# ---------------------------------------------------------------------------
+# 7. Supporters / Stargazers (avatar bubbles scaled by stars given)
+# ---------------------------------------------------------------------------
+def _bubble_avatar(
+    t: dict, cx: int, cy: int, r: int, person: dict, clip_id: str
+) -> list[str]:
+    out = []
+    avatar_data = person.get("avatar_data", "")
+    avatar_mime = person.get("avatar_mime", "image/png")
+    if avatar_data:
+        out.append(
+            '<defs><clipPath id="%s"><circle cx="%d" cy="%d" r="%d"/></clipPath></defs>'
+            % (clip_id, cx, cy, r)
+        )
+        out.append(
+            '<image x="%d" y="%d" width="%d" height="%d" preserveAspectRatio="xMidYMid slice" '
+            'href="data:%s;base64,%s" clip-path="url(#%s)"/>'
+            % (cx - r, cy - r, 2 * r, 2 * r, avatar_mime, avatar_data, clip_id)
+        )
+    else:
+        initials = esc((person.get("login") or "?")[:2].upper())
+        out.append(
+            '<circle cx="%d" cy="%d" r="%d" fill="%s"/>'
+            % (cx, cy, r, t["surface2"])
+        )
+        out.append(
+            '<text x="%d" y="%d" font-family="%s" font-size="%d" font-weight="700" '
+            'text-anchor="middle" fill="%s">%s</text>'
+            % (cx, cy + int(r * 0.3), SANS, max(10, int(r * 0.55)), t["ink2"], initials)
+        )
+    return out
+
+
+def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
+    t = THEMES[theme_name]
+    H = 300
+    info = data.get("supporters", {})
+    people = (info.get("people") or [])[:8]
+    repos = [r for r in (info.get("repos") or []) if r.get("stars", 0) > 0][:4]
+    total_stars = info.get("total_stars", 0)
+    supporters = info.get("supporters", len(info.get("people") or []))
+
+    label = (
+        f"Stargazers ranked by stars given: {total_stars} stars "
+        f"from {supporters} supporters."
+    )
+    p = _header_bar(t, "0x06", "Supporters", "STARGAZERS")
+
+    zone_left, zone_right = M, 730
+    divider_x = 756
+    baseline = 210
+    p.append(
+        '<line x1="%d" y1="78" x2="%d" y2="%d" stroke="%s" stroke-width="1"/>'
+        % (divider_x, divider_x, H - 28, t["line2"])
+    )
+
+    if people:
+        gap = 24
+        radii = [
+            34 + 13 * min(int(person.get("stars", 1)), 4) for person in people
+        ]
+        total_w = sum(2 * r for r in radii) + gap * (len(people) - 1)
+        avail = zone_right - zone_left
+        if total_w > avail:
+            scale = avail / total_w
+            radii = [max(18.0, r * scale) for r in radii]
+            total_w = sum(2 * r for r in radii) + gap * (len(people) - 1)
+        x = (zone_left + zone_right) / 2 - total_w / 2
+        for i, (person, raw_r) in enumerate(zip(people, radii)):
+            r = int(round(raw_r))
+            cx = int(round(x + r))
+            cy = baseline - r
+            is_top = i == 0
+            ring = t["rust"] if is_top else t["line"]
+            p += _bubble_avatar(t, cx, cy, r, person, f"contrib-avatar-{i}")
+            p.append(
+                '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" stroke-width="2"/>'
+                % (cx, cy, r, ring)
+            )
+            if is_top:
+                p.append(
+                    '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" '
+                    'stroke-width="1" opacity="0.55"/>' % (cx, cy, r + 5, t["rust"])
+                )
+            login = person.get("login", "")
+            p.append(
+                '<text x="%d" y="234" font-family="%s" font-size="12" font-weight="600" '
+                'text-anchor="middle" fill="%s">%s</text>'
+                % (cx, MONO, t["ink"] if is_top else t["ink2"], esc(login))
+            )
+            stars = int(person.get("stars", 0))
+            p.append(
+                '<text x="%d" y="251" font-family="%s" font-size="10.5" '
+                'text-anchor="middle" fill="%s">%d star%s</text>'
+                % (
+                    cx,
+                    MONO,
+                    t["rust"] if is_top else t["ink3"],
+                    stars,
+                    "" if stars == 1 else "s",
+                )
+            )
+            x += 2 * r + gap
+    else:
+        p.append(
+            '<text x="%d" y="152" font-family="%s" font-size="12" text-anchor="middle" '
+            'fill="%s">NO STARGAZERS YET</text>'
+            % ((zone_left + zone_right) // 2, MONO, t["ink3"])
+        )
+
+    rx0, rx1 = 784, W - M
+    p.append(
+        '<text x="%d" y="96" font-family="%s" font-size="10.5" font-weight="600" '
+        'letter-spacing="0.08em" fill="%s">TOTAL STARS</text>' % (rx0, MONO, t["ink3"])
+    )
+    p.append(
+        '<text x="%d" y="136" font-family="%s" font-size="34" font-weight="700" '
+        'fill="%s">%s</text>' % (rx0, SANS, t["ink"], esc(total_stars))
+    )
+    p.append(
+        '<text x="976" y="96" font-family="%s" font-size="10.5" font-weight="600" '
+        'letter-spacing="0.08em" fill="%s">SUPPORTERS</text>' % (MONO, t["ink3"])
+    )
+    p.append(
+        '<text x="976" y="136" font-family="%s" font-size="34" font-weight="700" '
+        'fill="%s">%s</text>' % (SANS, t["ink"], esc(supporters))
+    )
+    p.append(
+        '<line x1="%d" y1="158" x2="%d" y2="158" stroke="%s" stroke-width="1"/>'
+        % (rx0, rx1, t["line2"])
+    )
+    p.append(
+        '<text x="%d" y="184" font-family="%s" font-size="10.5" font-weight="600" '
+        'letter-spacing="0.08em" fill="%s">STARS BY REPO</text>' % (rx0, MONO, t["ink3"])
+    )
+    palette = [t["accent"], t["rust"], t["teal"], t["ink3"]]
+    if repos:
+        for idx, repo in enumerate(repos):
+            ry = 210 + idx * 24
+            name = repo["name"]
+            if len(name) > 26:
+                name = name[:25] + "\u2026"
+            col = palette[idx % len(palette)]
+            p.append(
+                '<rect x="%d" y="%d" width="8" height="8" rx="2" fill="%s"/>'
+                % (rx0, ry - 8, col)
+            )
+            p.append(
+                '<text x="%d" y="%d" font-family="%s" font-size="12" fill="%s">%s</text>'
+                % (rx0 + 16, ry, MONO, t["ink2"], esc(name))
+            )
+            p.append(
+                '<text x="%d" y="%d" font-family="%s" font-size="12" fill="%s" '
+                'text-anchor="end">%s</text>'
+                % (rx1, ry, MONO, t["ink"], esc(repo["stars"]))
+            )
+    else:
+        p.append(
+            '<text x="%d" y="210" font-family="%s" font-size="12" fill="%s">'
+            'No starred repos yet.</text>' % (rx0, MONO, t["ink3"])
+        )
+    return p, H, label
+
+
+def build_supporters(theme_name: str, data: dict) -> str:
+    body, h, label = _supporters_body(theme_name, data)
+    return _standalone(THEMES[theme_name], h, label, body)
 
 
 def render_all(data: dict) -> dict[str, str]:
-    """Return mapping of filename -> SVG text for all 12 light/dark assets."""
+    """Return mapping of filename -> SVG text for every card plus full profile."""
     builders = {
         "header": build_header,
         "metrics": build_metrics,
@@ -823,9 +1003,61 @@ def render_all(data: dict) -> dict[str, str]:
         "languages": build_languages,
         "stack": build_stack,
         "profiles": build_profiles,
+        "supporters": build_supporters,
     }
     out = {}
     for name, fn in builders.items():
         for theme_name in ("dark", "light"):
             out[f"{name}-{theme_name}.svg"] = fn(theme_name, data)
+    for theme_name in ("dark", "light"):
+        out[f"profile-{theme_name}.svg"] = build_profile(theme_name, data)
     return out
+
+
+def build_profile(theme_name: str, data: dict) -> str:
+    """Single tall SVG stacking every section into one seamless blueprint card."""
+    t = THEMES[theme_name]
+    sections = [
+        _header_body(theme_name, data, full_corners=False),
+        _metrics_body(theme_name, data),
+        _calendar_body(theme_name, data),
+        _languages_body(theme_name, data),
+        _stack_body(theme_name, data),
+        _profiles_body(theme_name, data),
+        _supporters_body(theme_name, data),
+    ]
+    total_h = sum(section[1] for section in sections)
+    hero_h = sections[0][1]
+    label = (
+        "vrdons — TypeScript and Rust developer on Arch Linux: activity, "
+        "contributions, languages, stack, contact profiles, and stargazers."
+    )
+    p = _svg_open(W, total_h, label)
+    p.append(
+        "<defs>"
+        '<pattern id="bpgrid" width="24" height="24" patternUnits="userSpaceOnUse">'
+        '<path d="M 24 0 L 0 0 0 24" fill="none" stroke="%s" stroke-width="0.75"/>'
+        "</pattern>"
+        '<clipPath id="cardclip">'
+        '<rect x="1" y="1" width="%.1f" height="%.1f" rx="%.1f"/>'
+        "</clipPath>"
+        "</defs>" % (t["grid"], W - 2, total_h - 2, R - 1)
+    )
+    p += _plate(t, W, total_h)
+    p.append(
+        '<rect x="1" y="1" width="%.1f" height="%.1f" fill="url(#bpgrid)" '
+        'clip-path="url(#cardclip)" opacity="0.75"/>' % (W - 2, hero_h - 1)
+    )
+    y = 0
+    for i, (body, h, _) in enumerate(sections):
+        if i > 0:
+            p.append(
+                '<line x1="1" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1"/>'
+                % (y, W - 1, y, t["line"])
+            )
+        p.append('<g transform="translate(0 %d)">' % y)
+        p += body
+        p.append("</g>")
+        y += h
+    p.append("</svg>")
+    return "\n".join(p)

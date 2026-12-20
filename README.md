@@ -38,6 +38,12 @@ In December I started moving my own projects to [GitLab](https://gitlab.com/vrdo
   <img alt="Discord and Telegram profiles for @irealvrdons, contact vrdons@proton.me." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/profiles-light.svg" width="100%">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/supporters-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/vrdons/vrdons/raw/refs/heads/output/supporters-light.svg">
+  <img alt="Supporters ranked by stars given, with repository star totals." src="https://github.com/vrdons/vrdons/raw/refs/heads/output/supporters-light.svg" width="100%">
+</picture>
+
 ## How this page updates
 
 The images are SVGs drawn by [`scripts/build.py`](scripts/build.py) from GitHub and GitLab API data. A [workflow](.github/workflows/refresh.yml) reruns it every 6 hours and publishes the generated files to the [`output`](https://github.com/vrdons/vrdons/tree/output) branch.

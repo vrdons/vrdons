@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch live GitHub + GitLab profile data and regenerate all 12 SVG assets.
+"""Fetch live GitHub + GitLab profile data and regenerate all SVG assets.
 
 Uses Python's standard library only so CI requires no pip installs.
 Environment variables:
@@ -102,6 +102,13 @@ query($login: String!) {
       nodes {
         name
         stargazerCount
+        stargazers(first: 100, orderBy: {field: STARRED_AT, direction: ASC}) {
+          totalCount
+          edges {
+            starredAt
+            node { login avatarUrl }
+          }
+        }
         languages(first: 15, orderBy: {field: SIZE, direction: DESC}) {
           edges {
             size
@@ -310,6 +317,55 @@ def fetch_telegram() -> dict:
         return fallback
 
 
+def _fetch_avatar(login: str) -> tuple[str, str]:
+    """Download a GitHub user's avatar as base64 (falls back to empty)."""
+    try:
+        url = f"https://github.com/{login}.png?size=160"
+        req = urllib.request.Request(url, headers={"User-Agent": "vrdons-profile"})
+        with urllib.request.urlopen(req, timeout=15) as response:
+            mime = response.headers.get_content_type() or "image/png"
+            return base64.b64encode(response.read()).decode("ascii"), mime
+    except Exception as e:
+        print(f"[warn] Avatar fetch skipped for {login}: {e}", file=sys.stderr)
+        return "", "image/png"
+
+
+def build_supporters(gh: dict) -> dict:
+    """Rank stargazers across owned public repos by how many repos they starred."""
+    people: dict[str, dict] = {}
+    repos = []
+    total_stars = 0
+    for repo in gh.get("repositories", {}).get("nodes", []):
+        stargazers = repo.get("stargazers") or {}
+        count = stargazers.get("totalCount", repo.get("stargazerCount", 0)) or 0
+        total_stars += count
+        repos.append({"name": repo["name"], "stars": count})
+        for edge in stargazers.get("edges", []) or []:
+            login = (edge.get("node") or {}).get("login")
+            if not login:
+                continue
+            entry = people.setdefault(
+                login,
+                {"login": login, "stars": 0, "repos": []},
+            )
+            entry["stars"] += 1
+            if repo["name"] not in entry["repos"]:
+                entry["repos"].append(repo["name"])
+
+    people_list = sorted(
+        people.values(), key=lambda p: (-p["stars"], p["login"].lower())
+    )
+    for person in people_list:
+        person["avatar_data"], person["avatar_mime"] = _fetch_avatar(person["login"])
+    repos.sort(key=lambda r: (-r["stars"], r["name"]))
+    return {
+        "total_stars": total_stars,
+        "supporters": len(people_list),
+        "people": people_list,
+        "repos": repos,
+    }
+
+
 def build_dataset(gh: dict, gl: dict) -> dict:
     cc = gh["contributionsCollection"]
     gh_cal = cc["contributionCalendar"]
@@ -407,6 +463,7 @@ def build_dataset(gh: dict, gl: dict) -> dict:
         "stack": STACK,
         "discord": fetch_discord(),
         "telegram": fetch_telegram(),
+        "supporters": build_supporters(gh),
         "email": CONTACT_EMAIL,
     }
 
