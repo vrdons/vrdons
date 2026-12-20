@@ -35,6 +35,8 @@ jobs:
         run: python scripts/build.py
 
       - name: Push updated assets to output branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir /tmp/profile-output
           cp assets/*.svg /tmp/profile-output/
