@@ -173,12 +173,7 @@ def _header_body(
     p.append(
         '<text x="%d" y="%.1f" font-family="%s" font-size="19" font-weight="600" '
         'fill="%s">Backend developer · TypeScript, Rust &amp; Linux</text>'
-        % (M, rule_y + 38, SANS, t["ink"])
-    )
-    p.append(
-        '<text x="%d" y="%.1f" font-family="%s" font-size="13.5" fill="%s">'
-        'PE unpacking · Bedrock networking · Arch &amp; MT6768 tooling</text>'
-        % (M, rule_y + 64, SANS, t["ink2"])
+        % (M, rule_y + 42, SANS, t["ink"])
     )
 
     # Bottom-left coordinate tags
@@ -190,7 +185,7 @@ def _header_body(
     )
 
     # Right column: technical schematic inset panel
-    px, py, pw, ph = 696, 76, 456, 232
+    px, py, pw, ph = 696, 114, 456, 174
     p.append(
         '<rect x="%d" y="%d" width="%d" height="%d" rx="10" fill="%s" '
         'stroke="%s" stroke-width="1.2"/>' % (px, py, pw, ph, t["surface"], t["line"])
@@ -198,104 +193,44 @@ def _header_body(
 
     # Panel top bar
     p.append(
-        '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
-        'letter-spacing="0.08em" fill="%s">SECTION MAP // ACTIVE DOMAINS</text>'
-        % (px + 18, py + 24, MONO, t["ink3"])
-    )
-    p.append(
         '<text x="%d" y="%d" font-family="%s" font-size="10.5" fill="%s" text-anchor="end">'
-        'REV %s</text>' % (px + pw - 18, py + 24, MONO, t["accent"], esc(data["built_on"]))
+        'REV %s</text>' % (px + pw - 18, py + 23, MONO, t["accent"], esc(data["built_on"]))
     )
     p.append(
         '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="1"/>'
         % (px + 18, py + 34, px + pw - 18, py + 34, t["line2"])
     )
 
-    # Memory-segment / PE section bar diagram
-    bx, by, bw = px + 18, py + 52, pw - 36
-    segs = [
-        ("0x00", ".backend", 0.30, t["accent"]),
-        ("0x01", ".enigma", 0.25, t["rust"]),
-        ("0x02", ".bedrock", 0.25, t["teal"]),
-        ("0x03", ".linux", 0.20, t["ink3"]),
-    ]
-    cur_x = bx
-    gap = 4
-    usable_w = bw - gap * (len(segs) - 1)
-    for off, name, frac, col in segs:
-        sw = usable_w * frac
-        p.append(
-            '<rect x="%.1f" y="%d" width="%.1f" height="24" rx="4" fill="%s" opacity="0.18"/>'
-            % (cur_x, by, sw, col)
-        )
-        p.append(
-            '<rect x="%.1f" y="%d" width="%.1f" height="3.5" rx="1.5" fill="%s"/>'
-            % (cur_x, by, sw, col)
-        )
-        p.append(
-            '<text x="%.1f" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
-            'fill="%s">%s</text>' % (cur_x + 7, by + 17, MONO, t["ink"], name)
-        )
-        p.append(
-            '<text x="%.1f" y="%d" font-family="%s" font-size="9.5" fill="%s">%s</text>'
-            % (cur_x + 2, by + 38, MONO, t["ink3"], off)
-        )
-        cur_x += sw + gap
-
-    # Orthogonal signal routing schematic (Forges -> Orgs -> Outputs)
-    ny = py + 114
-    p.append(
-        '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="1" '
-        'stroke-dasharray="3 3"/>' % (px + 18, ny - 10, px + pw - 18, ny - 10, t["line"])
-    )
-
+    # Forge summary cards (GitHub + GitLab only)
+    ny = py + 52
+    nw = pw - 36
+    nh = 46
     nodes = [
-        (px + 18, ny + 4, 124, 42, "GITHUB", f"{gh_repos} repos · {gh_orgs} orgs", t["accent"]),
-        (px + 18, ny + 58, 124, 42, "GITLAB", f"{gl_repos} repos · {gl_groups} grps", t["rust"]),
-        (px + 174, ny + 31, 122, 42, "RUST / TS", "CLI · Net · API", t["teal"]),
-        (px + 324, ny + 31, 114, 42, "OUTPUT", "Bin · AUR · OS", t["ink2"]),
+        (px + 18, ny, nw, nh, "GITHUB", "github.com/vrdons", f"{gh_repos} repos · {gh_orgs} orgs", t["accent"]),
+        (px + 18, ny + nh + 10, nw, nh, "GITLAB", "gitlab.com/vrdons", f"{gl_repos} repos · {gl_groups} grps", t["rust"]),
     ]
 
-    # Orthogonal connector paths drawn first (behind nodes)
-    # GH -> mid -> RUST/TS
-    p.append(
-        '<path d="M%d,%d H%d V%d H%d" fill="none" stroke="%s" stroke-width="1.4"/>'
-        % (px + 142, ny + 25, px + 158, ny + 46, px + 174, t["accent"])
-    )
-    # GL -> mid -> RUST/TS
-    p.append(
-        '<path d="M%d,%d H%d V%d H%d" fill="none" stroke="%s" stroke-width="1.4"/>'
-        % (px + 142, ny + 79, px + 158, ny + 58, px + 174, t["rust"])
-    )
-    # RUST/TS -> OUTPUT
-    p.append(
-        '<path d="M%d,%d H%d" fill="none" stroke="%s" stroke-width="1.4"/>'
-        % (px + 296, ny + 52, px + 324, t["line"])
-    )
-    # Junction dots
-    for jx, jy, jc in [
-        (px + 174, ny + 46, t["accent"]),
-        (px + 174, ny + 58, t["rust"]),
-        (px + 324, ny + 52, t["teal"]),
-    ]:
-        p.append('<circle cx="%d" cy="%d" r="2.5" fill="%s"/>' % (jx, jy, jc))
-
-    for nx, n_y, nw, nh, top_lbl, bot_lbl, col in nodes:
+    for nx, n_y, node_w, node_h, top_lbl, sub_lbl, stat_lbl, col in nodes:
         p.append(
             '<rect x="%d" y="%d" width="%d" height="%d" rx="6" fill="%s" '
-            'stroke="%s" stroke-width="1.2"/>' % (nx, n_y, nw, nh, t["bg"], t["line"])
+            'stroke="%s" stroke-width="1.2"/>' % (nx, n_y, node_w, node_h, t["bg"], t["line"])
         )
         p.append(
             '<rect x="%d" y="%d" width="3.5" height="%d" rx="1.5" fill="%s"/>'
-            % (nx + 1, n_y + 7, nh - 14, col)
+            % (nx + 1, n_y + 8, node_h - 16, col)
         )
         p.append(
-            '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="700" '
-            'fill="%s">%s</text>' % (nx + 12, n_y + 18, MONO, t["ink"], esc(top_lbl))
+            '<text x="%d" y="%d" font-family="%s" font-size="11" font-weight="700" '
+            'fill="%s">%s</text>' % (nx + 14, n_y + 20, MONO, t["ink"], esc(top_lbl))
         )
         p.append(
             '<text x="%d" y="%d" font-family="%s" font-size="10" fill="%s">%s</text>'
-            % (nx + 12, n_y + 33, MONO, t["ink3"], esc(bot_lbl))
+            % (nx + 14, n_y + 36, MONO, t["ink3"], esc(sub_lbl))
+        )
+        p.append(
+            '<text x="%d" y="%d" font-family="%s" font-size="10.5" fill="%s" '
+            'text-anchor="end">%s</text>'
+            % (nx + node_w - 14, n_y + 27, MONO, t["ink2"], esc(stat_lbl))
         )
 
     return p, H, label
