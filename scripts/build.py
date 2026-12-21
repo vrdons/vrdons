@@ -431,6 +431,15 @@ def _build_single_rpc(act: dict, spotify: dict) -> dict:
         if small_data:
             break
 
+    ts = act.get("timestamps") or (spotify.get("timestamps") if is_spotify else None)
+    progress = None
+    if isinstance(ts, dict):
+        ts_start = ts.get("start")
+        ts_end = ts.get("end")
+        if isinstance(ts_start, (int, float)) and isinstance(ts_end, (int, float)) and ts_end > ts_start:
+            now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+            progress = max(0.0, min(1.0, (now_ms - ts_start) / (ts_end - ts_start)))
+
     return {
         "kind": kind,
         "name": name,
@@ -443,7 +452,8 @@ def _build_single_rpc(act: dict, spotify: dict) -> dict:
         "large_image_mime": large_mime,
         "small_image_data": small_data,
         "small_image_mime": small_mime,
-        "elapsed": _format_rpc_time(act.get("timestamps") or (spotify.get("timestamps") if is_spotify else None)),
+        "elapsed": _format_rpc_time(ts),
+        "progress": progress,
     }
 
 
