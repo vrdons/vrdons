@@ -1091,74 +1091,67 @@ def _bubble_avatar(
 
 def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     t = THEMES[theme_name]
-    H = 300
+    H = 408
     info = data.get("supporters", {})
-    people = (info.get("people") or [])[:8]
-    repos = [r for r in (info.get("repos") or []) if r.get("stars", 0) > 0][:4]
+    people = (info.get("people") or [])[:12]
+    all_starred = [r for r in (info.get("repos") or []) if r.get("stars", 0) > 0]
+    github_repos = [r for r in all_starred if r.get("source") == "github"][:4]
+    gitlab_repos = [r for r in all_starred if r.get("source") == "gitlab"][:4]
     total_stars = info.get("total_stars", 0)
     supporters = info.get("supporters", len(info.get("people") or []))
 
     label = (
-        f"Stargazers ranked by stars given: {total_stars} stars "
+        f"GitHub and GitLab stargazers ranked by stars given: {total_stars} total stars "
         f"from {supporters} supporters."
     )
-    p = _header_bar(t, "0x06", "Supporters", "STARGAZERS")
+    p = _header_bar(t, "0x06", "Contributors", "")
 
-    zone_left, zone_right = M, 730
-    divider_x = 756
-    baseline = 210
-    p.append(
-        '<line x1="%d" y1="78" x2="%d" y2="%d" stroke="%s" stroke-width="1"/>'
-        % (divider_x, divider_x, H - 28, t["line2"])
-    )
+    zone_left, zone_right = M, W - M
 
     if people:
-        gap = 24
-        radii = [
-            34 + 13 * min(int(person.get("stars", 1)), 4) for person in people
+        positions = [
+            (600, 138), (240, 126), (960, 126), (415, 102), (785, 102),
+            (105, 174), (1095, 174), (320, 186), (880, 186), (1045, 92),
+            (600, 74), (72, 98),
         ]
-        total_w = sum(2 * r for r in radii) + gap * (len(people) - 1)
-        avail = zone_right - zone_left
-        if total_w > avail:
-            scale = avail / total_w
-            radii = [max(18.0, r * scale) for r in radii]
-            total_w = sum(2 * r for r in radii) + gap * (len(people) - 1)
-        x = (zone_left + zone_right) / 2 - total_w / 2
-        for i, (person, raw_r) in enumerate(zip(people, radii)):
-            r = int(round(raw_r))
-            cx = int(round(x + r))
-            cy = baseline - r
-            is_top = i == 0
-            ring = t["rust"] if is_top else t["line"]
+        for i, person in enumerate(people):
+            stars = max(1, int(person.get("stars", 1)))
+            r = min(72, 34 + stars * 11)
+            cx, cy = positions[i]
+            r = min(r, cx - zone_left - 2, zone_right - cx - 2, cy - 64, 228 - cy)
+            r = max(18, r)
             p += _bubble_avatar(t, cx, cy, r, person, f"contrib-avatar-{i}")
+            ring = "#f5c542" if i == 0 else t["line"]
             p.append(
-                '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" stroke-width="2"/>'
-                % (cx, cy, r, ring)
+                '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" stroke-width="%d"/>'
+                % (cx, cy, r, ring, 2 if i == 0 else 1)
             )
-            if is_top:
+            if i == 0:
                 p.append(
-                    '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" '
-                    'stroke-width="1" opacity="0.55"/>' % (cx, cy, r + 5, t["rust"])
+                    '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#f5c542" '
+                    'stroke-width="1" opacity="0.65"/>' % (cx, cy, r + 6)
                 )
-            login = person.get("login", "")
+            label_y = cy + r + 13
+            pname = _trunc(person.get("login", ""), 14)
             p.append(
-                '<text x="%d" y="234" font-family="%s" font-size="12" font-weight="600" '
+                '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
                 'text-anchor="middle" fill="%s">%s</text>'
-                % (cx, MONO, t["ink"] if is_top else t["ink2"], esc(login))
+                % (cx, label_y, MONO, t["ink2"], esc(pname))
             )
-            stars = int(person.get("stars", 0))
             p.append(
-                '<text x="%d" y="251" font-family="%s" font-size="10.5" '
-                'text-anchor="middle" fill="%s">%d star%s</text>'
+                '<text x="%d" y="%d" font-family="%s" font-size="10" '
+                'text-anchor="middle" fill="%s">%d ★</text>'
+                % (cx, label_y + 14, MONO, "#f5c542" if i == 0 else t["ink3"], stars)
+            )
+            p.append(
+                '<title>%s · %d star%s · %s</title>'
                 % (
-                    cx,
-                    MONO,
-                    t["rust"] if is_top else t["ink3"],
+                    esc(person.get("login", "")),
                     stars,
                     "" if stars == 1 else "s",
+                    esc(person.get("source", "github").upper()),
                 )
             )
-            x += 2 * r + gap
     else:
         p.append(
             '<text x="%d" y="152" font-family="%s" font-size="12" text-anchor="middle" '
@@ -1166,57 +1159,62 @@ def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
             % ((zone_left + zone_right) // 2, MONO, t["ink3"])
         )
 
-    rx0, rx1 = 784, W - M
     p.append(
-        '<text x="%d" y="96" font-family="%s" font-size="10.5" font-weight="600" '
-        'letter-spacing="0.08em" fill="%s">TOTAL STARS</text>' % (rx0, MONO, t["ink3"])
+        '<line x1="%d" y1="270" x2="%d" y2="270" stroke="%s" stroke-width="1"/>'
+        % (M, W - M, t["line2"])
     )
     p.append(
-        '<text x="%d" y="136" font-family="%s" font-size="34" font-weight="700" '
-        'fill="%s">%s</text>' % (rx0, SANS, t["ink"], esc(total_stars))
+        '<line x1="228" y1="282" x2="228" y2="%d" stroke="%s" stroke-width="1"/>'
+        % (H - 22, t["line2"])
     )
-    p.append(
-        '<text x="976" y="96" font-family="%s" font-size="10.5" font-weight="600" '
-        'letter-spacing="0.08em" fill="%s">SUPPORTERS</text>' % (MONO, t["ink3"])
-    )
-    p.append(
-        '<text x="976" y="136" font-family="%s" font-size="34" font-weight="700" '
-        'fill="%s">%s</text>' % (SANS, t["ink"], esc(supporters))
-    )
-    p.append(
-        '<line x1="%d" y1="158" x2="%d" y2="158" stroke="%s" stroke-width="1"/>'
-        % (rx0, rx1, t["line2"])
-    )
-    p.append(
-        '<text x="%d" y="184" font-family="%s" font-size="10.5" font-weight="600" '
-        'letter-spacing="0.08em" fill="%s">STARS BY REPO</text>' % (rx0, MONO, t["ink3"])
-    )
-    palette = [t["accent"], t["rust"], t["teal"], t["ink3"]]
-    if repos:
-        for idx, repo in enumerate(repos):
-            ry = 210 + idx * 24
-            name = repo["name"]
-            if len(name) > 26:
-                name = name[:25] + "\u2026"
-            col = palette[idx % len(palette)]
+
+    summary_y = 294
+    for sy, label_text, value in (
+        (summary_y, "TOTAL STARS", total_stars),
+        (summary_y + 58, "SUPPORTERS", supporters),
+    ):
+        p.append(
+            '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
+            'letter-spacing="0.08em" fill="%s">%s</text>'
+            % (M, sy, MONO, t["ink3"], label_text)
+        )
+        p.append(
+            '<text x="%d" y="%d" font-family="%s" font-size="28" font-weight="700" '
+            'fill="%s">%s</text>'
+            % (M, sy + 30, SANS, t["ink"], esc(value))
+        )
+
+    def draw_repo_column(x: int, col_w: int, heading: str, entries: list[dict], color: str):
+        p.append(
+            '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
+            'letter-spacing="0.08em" fill="%s">STARS BY %s</text>'
+            % (x, summary_y, MONO, t["ink3"], heading)
+        )
+        if not entries:
+            p.append(
+                '<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s">None yet</text>'
+                % (x, summary_y + 28, MONO, t["ink3"])
+            )
+            return
+        for idx, repo in enumerate(entries):
+            ry = summary_y + 28 + idx * 21
+            name = _trunc(repo.get("name", "project"), 38)
             p.append(
                 '<rect x="%d" y="%d" width="8" height="8" rx="2" fill="%s"/>'
-                % (rx0, ry - 8, col)
+                % (x, ry - 8, color)
             )
             p.append(
-                '<text x="%d" y="%d" font-family="%s" font-size="12" fill="%s">%s</text>'
-                % (rx0 + 16, ry, MONO, t["ink2"], esc(name))
+                '<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>'
+                % (x + 16, ry, MONO, t["ink2"], esc(name))
             )
             p.append(
-                '<text x="%d" y="%d" font-family="%s" font-size="12" fill="%s" '
-                'text-anchor="end">%s</text>'
-                % (rx1, ry, MONO, t["ink"], esc(repo["stars"]))
+                '<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s" '
+                'text-anchor="end">%d ★</text>'
+                % (x + col_w, ry, MONO, t["ink"], int(repo.get("stars", 0)))
             )
-    else:
-        p.append(
-            '<text x="%d" y="210" font-family="%s" font-size="12" fill="%s">'
-            'No starred repos yet.</text>' % (rx0, MONO, t["ink3"])
-        )
+
+    draw_repo_column(264, 420, "GITHUB", github_repos, t["accent"])
+    draw_repo_column(732, 420, "GITLAB", gitlab_repos, t["rust"])
     return p, H, label
 
 

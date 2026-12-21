@@ -28,6 +28,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Fetch existing output cache
+        run: git fetch origin output --depth=1 2>/dev/null || true
+
       - name: Rebuild profile SVGs from live GitHub + GitLab data
         env:
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
@@ -40,12 +43,13 @@ jobs:
         run: |
           mkdir /tmp/profile-output
           cp assets/*.svg /tmp/profile-output/
+          [ -f assets/cache.json ] && cp assets/cache.json /tmp/profile-output/
           cd /tmp/profile-output
           git init -q
           git checkout --orphan output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *.svg
+          git add .
           git commit -m "chore(assets): refresh profile SVGs"
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force origin output

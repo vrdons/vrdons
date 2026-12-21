@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -50,7 +51,7 @@ GL_MIRROR_SPIKE_LIMIT = 500
 
 # Known public organizations & groups across both forges (merged with live API)
 KNOWN_GH_ORGS = ["bedrock-crustaceans", "mt6768-S", "reformlabs", "Nixera-Studio"]
-KNOWN_GL_GROUPS = ["openarcade", "mt6768-dev"]
+KNOWN_GL_GROUPS = ["openarcade", "mt6768-dev", "vrdons-extras"]
 
 STACK = [
     {
@@ -136,6 +137,61 @@ def _get_gh_token() -> str:
         return ""
 
 
+def _get_gl_token() -> str:
+    tok = os.environ.get("GITLAB_TOKEN", "").strip()
+    if tok:
+        return tok
+    for cmd in (
+        ["glab", "config", "get", "token", "--host", "gitlab.com"],
+        ["glab", "config", "get", "token"],
+    ):
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            val = res.stdout.strip()
+            if val:
+                return val
+        except Exception:
+            continue
+    return ""
+
+
+CACHE_TTL_SECS = 86400
+
+
+def _load_cache() -> dict:
+    """Load cache from assets/cache.json or fall back to origin/output:cache.json."""
+    cache_path = ASSETS_DIR / "cache.json"
+    if cache_path.is_file():
+        try:
+            return json.loads(cache_path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    try:
+        res = subprocess.run(
+            ["git", "show", "origin/output:cache.json"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        data = json.loads(res.stdout)
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return {}
+
+
+def _save_cache(cache: dict) -> None:
+    try:
+        ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+        (ASSETS_DIR / "cache.json").write_text(
+            json.dumps(cache, ensure_ascii=False), encoding="utf-8"
+        )
+    except Exception as e:
+        print(f"[warn] Cache save skipped: {e}", file=sys.stderr)
+
+
 def _http_json(url: str, headers: dict | None = None, payload: dict | None = None):
     hdrs = {"User-Agent": "vrdons-profile-builder"}
     if headers:
@@ -184,39 +240,72 @@ def _gitlab_get(path: str, token: str, allow_public: bool = True):
     raise last_err
 
 
-def fetch_gitlab(token: str) -> dict:
+def fetch_gitlab(token: str, cache: dict | None = None) -> dict:
+    cached_gl = (cache or {}).get("gitlab") or {}
     projects = []
+    projects_ok = False
     try:
         raw_projects = _gitlab_get(f"users/{GL_USER}/projects?per_page=100", token)
         projects = [p for p in raw_projects if not _is_excluded_repo(p.get("path", ""))]
+        projects_ok = True
     except Exception as e:
         print(f"[warn] GitLab projects fetch skipped: {e}", file=sys.stderr)
+        projects = list(cached_gl.get("projects") or [])
 
-    # Top-level public groups (requires valid auth; falls back to KNOWN_GL_GROUPS)
+    # Top-level public groups plus projects in vrdons-extras and all subgroups.
     groups = list(KNOWN_GL_GROUPS)
+    group_projects = []
+    groups_ok = False
     try:
-        if token:
-            raw_groups = _gitlab_get(
-                "groups?min_access_level=10&per_page=50", token, allow_public=False
+        group = _gitlab_get("groups/vrdons-extras", token)
+        group_id = group.get("id")
+        if group_id:
+            group_projects = _gitlab_get(
+                f"groups/{group_id}/projects?include_subgroups=true&with_shared=false&per_page=100",
+                token,
             )
-            for g in raw_groups:
-                if g.get("visibility") == "public":
-                    top = g["full_path"].split("/")[0]
-                    if top not in groups:
-                        groups.append(top)
-    except Exception:
-        pass
+            groups_ok = True
+            # Include the root group and any subgroup namespaces represented by
+            # the returned projects, without importing every public GitLab group.
+            for project in group_projects:
+                namespace = (project.get("namespace") or {}).get("full_path") or ""
+                if namespace and namespace not in groups:
+                    groups.append(namespace)
+    except Exception as e:
+        print(f"[warn] GitLab group projects fetch skipped: {e}", file=sys.stderr)
+        for g in cached_gl.get("groups") or []:
+            if g not in groups:
+                groups.append(g)
 
     # GitLab daily contribution calendar (public JSON endpoint)
     gl_cal = {}
+    cal_ok = False
     try:
         raw_cal = _http_json(f"https://gitlab.com/users/{GL_USER}/calendar.json")
         for day, cnt in raw_cal.items():
             # Filter out upstream mirror push spikes (such as kernel-6.6 import)
             if isinstance(cnt, int) and 0 < cnt <= GL_MIRROR_SPIKE_LIMIT:
                 gl_cal[day] = cnt
+        cal_ok = True
     except Exception as e:
         print(f"[warn] GitLab calendar fetch skipped: {e}", file=sys.stderr)
+        gl_cal = dict(cached_gl.get("calendar") or {})
+
+    known_project_ids = {p.get("id") for p in projects}
+    for project in group_projects:
+        if project.get("id") not in known_project_ids:
+            projects.append(project)
+            known_project_ids.add(project.get("id"))
+
+    if not groups_ok and not projects_ok and cached_gl.get("projects"):
+        projects = list(cached_gl.get("projects") or [])
+
+    if cache is not None:
+        cache["gitlab"] = {
+            "projects": projects if (projects_ok or groups_ok) else (cached_gl.get("projects") or projects),
+            "groups": groups if groups_ok else (cached_gl.get("groups") or groups),
+            "calendar": gl_cal if cal_ok else (cached_gl.get("calendar") or gl_cal),
+        }
 
     return {
         "projects": projects,
@@ -492,26 +581,96 @@ def fetch_telegram() -> dict:
         return fallback
 
 
-def _fetch_avatar(login: str) -> tuple[str, str]:
-    """Download a GitHub user's avatar as base64 (falls back to empty)."""
+def _fetch_avatar(
+    login: str, avatar_url: str = "", cache: dict | None = None
+) -> tuple[str, str]:
+    """Download a forge avatar as base64, using the cross-branch cache."""
+    avatars_cache = cache.setdefault("avatars", {}) if cache is not None else {}
+    cache_key = avatar_url or f"gh:{login.lower()}"
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    cached = avatars_cache.get(cache_key)
+    if (
+        isinstance(cached, dict)
+        and cached.get("data")
+        and (now_ts - int(cached.get("ts", 0))) < CACHE_TTL_SECS
+    ):
+        return cached["data"], cached.get("mime") or "image/png"
     try:
-        url = f"https://github.com/{login}.png?size=160"
+        url = avatar_url or f"https://github.com/{login}.png?size=160"
         req = urllib.request.Request(url, headers={"User-Agent": "vrdons-profile"})
         with urllib.request.urlopen(req, timeout=15) as response:
             mime = response.headers.get_content_type() or "image/png"
-            return base64.b64encode(response.read()).decode("ascii"), mime
+            b64 = base64.b64encode(response.read()).decode("ascii")
+            if cache is not None and b64:
+                avatars_cache[cache_key] = {"data": b64, "mime": mime, "ts": now_ts}
+            return b64, mime
     except Exception as e:
         print(f"[warn] Avatar fetch skipped for {login}: {e}", file=sys.stderr)
+        if isinstance(cached, dict) and cached.get("data"):
+            return cached["data"], cached.get("mime") or "image/png"
         return "", "image/png"
 
 
-def fetch_stargazers(token: str, repo_name: str) -> list[str]:
+def fetch_gitlab_starrers(
+    token: str, project_id: int, cache: dict | None = None
+) -> list[dict]:
+    """List users who starred a GitLab project."""
+    starrers_cache = cache.setdefault("gitlab_starrers", {}) if cache is not None else {}
+    cache_key = str(project_id)
+    people: list[dict] = []
+    ok = True
+    for page in range(1, 6):
+        raw = None
+        for attempt in range(2):
+            try:
+                raw = _gitlab_get(
+                    f"projects/{project_id}/starrers?per_page=100&page={page}", token
+                )
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 429 and attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                print(f"[warn] GitLab starrers skipped for {project_id}: {e}", file=sys.stderr)
+                ok = False
+                raw = None
+                break
+            except Exception as e:
+                print(f"[warn] GitLab starrers skipped for {project_id}: {e}", file=sys.stderr)
+                ok = False
+                raw = None
+                break
+        if not isinstance(raw, list) or not raw:
+            break
+        for item in raw:
+            user = item.get("user") or item
+            login = user.get("username") or user.get("name")
+            if login:
+                people.append({
+                    "login": login,
+                    "avatar_url": user.get("avatar_url") or "",
+                    "source": "gitlab",
+                })
+        if len(raw) < 100:
+            break
+    if ok:
+        starrers_cache[cache_key] = people
+    elif not people and cache_key in starrers_cache:
+        return list(starrers_cache[cache_key])
+    return people
+
+
+def fetch_stargazers(
+    token: str, repo_name: str, cache: dict | None = None
+) -> list[str]:
     """List logins that starred a repo via public REST.
 
     GITHUB_TOKEN (installation tokens) can get 403 on stargazers, so retry
     anonymously; repos with zero stars are skipped by the caller.
     """
+    gh_cache = cache.setdefault("github_stargazers", {}) if cache is not None else {}
     logins: list[str] = []
+    ok = True
     for page in range(1, 6):
         url = (
             f"https://api.github.com/repos/{GH_USER}/{repo_name}/stargazers"
@@ -532,12 +691,14 @@ def fetch_stargazers(token: str, repo_name: str) -> list[str]:
                         f"[warn] Stargazers skipped for {repo_name}: {e2}",
                         file=sys.stderr,
                     )
+                    ok = False
                     break
             else:
                 print(
                     f"[warn] Stargazers skipped for {repo_name}: {e}",
                     file=sys.stderr,
                 )
+                ok = False
                 break
         if not isinstance(payload, list) or not payload:
             break
@@ -547,36 +708,75 @@ def fetch_stargazers(token: str, repo_name: str) -> list[str]:
                 logins.append(login)
         if len(payload) < 100:
             break
+    if ok:
+        gh_cache[repo_name] = logins
+    elif not logins and repo_name in gh_cache:
+        return list(gh_cache[repo_name])
     return logins
 
 
-def build_supporters(gh: dict, token: str = "") -> dict:
-    """Rank stargazers across owned public repos by how many repos they starred."""
+def build_supporters(
+    gh: dict,
+    gl: dict | None = None,
+    gh_token: str = "",
+    gl_token: str = "",
+    cache: dict | None = None,
+) -> dict:
+    """Rank combined GitHub/GitLab stargazers by projects starred."""
     people: dict[str, dict] = {}
     repos = []
     total_stars = 0
+
+    def add_person(login: str, source: str, avatar_url: str = "", project: str = ""):
+        key = login.lower()
+        entry = people.setdefault(
+            key,
+            {
+                "login": login,
+                "stars": 0,
+                "repos": [],
+                "source": source,
+                "sources": [],
+                "avatar_url": avatar_url,
+            },
+        )
+        entry["stars"] += 1
+        if source not in entry["sources"]:
+            entry["sources"].append(source)
+        if source == "github":
+            entry["source"] = "github"
+        if avatar_url and not entry.get("avatar_url"):
+            entry["avatar_url"] = avatar_url
+        if project and project not in entry["repos"]:
+            entry["repos"].append(project)
+
     for repo in gh.get("repositories", {}).get("nodes", []):
         name = repo["name"]
         count = repo.get("stargazerCount", 0) or 0
         total_stars += count
-        repos.append({"name": name, "stars": count})
-        if count <= 0:
-            continue
-        for login in fetch_stargazers(token, name):
-            entry = people.setdefault(
-                login,
-                {"login": login, "stars": 0, "repos": []},
-            )
-            entry["stars"] += 1
-            if name not in entry["repos"]:
-                entry["repos"].append(name)
+        repos.append({"name": name, "stars": count, "source": "github"})
+        if count > 0:
+            for login in fetch_stargazers(gh_token, name, cache):
+                add_person(login, "github", project=name)
+
+    for project in (gl or {}).get("projects", []):
+        name = project.get("path_with_namespace") or project.get("name") or project.get("path", "project")
+        count = project.get("star_count", 0) or 0
+        total_stars += count
+        repos.append({"name": name, "stars": count, "source": "gitlab"})
+        if count > 0 and project.get("id"):
+            for user in fetch_gitlab_starrers(gl_token, project["id"], cache):
+                add_person(user["login"], "gitlab", user.get("avatar_url", ""), name)
 
     people_list = sorted(
         people.values(), key=lambda p: (-p["stars"], p["login"].lower())
     )
     for person in people_list:
-        person["avatar_data"], person["avatar_mime"] = _fetch_avatar(person["login"])
-    repos.sort(key=lambda r: (-r["stars"], r["name"]))
+        avatar_url = "" if "github" in person.get("sources", []) else person.get("avatar_url", "")
+        person["avatar_data"], person["avatar_mime"] = _fetch_avatar(
+            person["login"], avatar_url, cache
+        )
+    repos.sort(key=lambda r: (-r["stars"], r["name"].lower()))
     return {
         "total_stars": total_stars,
         "supporters": len(people_list),
@@ -585,7 +785,13 @@ def build_supporters(gh: dict, token: str = "") -> dict:
     }
 
 
-def build_dataset(gh: dict, gl: dict, gh_token: str = "") -> dict:
+def build_dataset(
+    gh: dict,
+    gl: dict,
+    gh_token: str = "",
+    gl_token: str = "",
+    cache: dict | None = None,
+) -> dict:
     cc = gh["contributionsCollection"]
     gh_cal = cc["contributionCalendar"]
     gl_days = gl["calendar"]
@@ -682,7 +888,7 @@ def build_dataset(gh: dict, gl: dict, gh_token: str = "") -> dict:
         "stack": STACK,
         "discord": fetch_discord(),
         "telegram": fetch_telegram(),
-        "supporters": build_supporters(gh, gh_token),
+        "supporters": build_supporters(gh, gl, gh_token, gl_token, cache),
         "email": CONTACT_EMAIL,
     }
 
@@ -718,15 +924,17 @@ def main() -> None:
         return
 
     gh_token = _get_gh_token()
-    gl_token = os.environ.get("GITLAB_TOKEN", "").strip()
+    gl_token = _get_gl_token()
+    cache = _load_cache()
 
     gh = fetch_github(gh_token)
-    gl = fetch_gitlab(gl_token)
-    data = build_dataset(gh, gl, gh_token)
+    gl = fetch_gitlab(gl_token, cache)
+    data = build_dataset(gh, gl, gh_token, gl_token, cache)
 
     rendered = assets.render_all(data)
     for fname, svg in rendered.items():
         (ASSETS_DIR / fname).write_text(svg + "\n", encoding="utf-8")
+    _save_cache(cache)
 
     c = data["counts"]
     print(
