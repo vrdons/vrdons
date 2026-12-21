@@ -6,6 +6,7 @@ Every number comes from live GitHub + GitLab API data via build.py.
 """
 
 from datetime import datetime
+import textwrap
 from theme import MONO, SANS, THEMES, esc, lang_color
 from wordmark import render_wordmark
 
@@ -671,13 +672,66 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
     email = data.get("email", "")
     rpcs = (d.get("rpcs") or ([d["rpc"]] if d.get("rpc") else []))[:9]
     rpc_rows = [rpcs[i : i + 3] for i in range(0, len(rpcs), 3)]
-    box_h = 82
     row_gap = 12
-    H = (
-        218 + len(rpc_rows) * box_h + (len(rpc_rows) - 1) * row_gap + 66
-        if rpc_rows
-        else 268
+    multi_row = len(rpcs) > 3
+
+    def _collect_rpc_lines(rpc: dict, wrap_chars: int, single_col: bool) -> list[tuple[str, str, str, float]]:
+        """Collect wrapped detail lines (text, font, color_key, font_size)."""
+        name_l = (rpc.get("name") or "").strip().lower()
+        seen: set[str] = {name_l} if name_l else set()
+        raw_items = [
+            (rpc.get("details") or "", SANS if single_col else MONO, "ink2", 13.0 if single_col else 11.5, 2),
+            (rpc.get("state") or "", MONO, "ink3", 12.0 if single_col else 11.0, 2),
+            (rpc.get("large_text") or "", MONO, "ink3", 11.0 if single_col else 10.5, 1),
+        ]
+        out: list[tuple[str, str, str, float]] = []
+        max_total = 4
+        for raw, font, col_key, sz, max_wraps in raw_items:
+            val = " ".join(str(raw).split())
+            if not val:
+                continue
+            low = val.lower()
+            if low in seen:
+                continue
+            seen.add(low)
+            wrapped = textwrap.wrap(
+                val,
+                width=wrap_chars,
+                break_long_words=True,
+                break_on_hyphens=False,
+            )
+            if len(wrapped) > max_wraps:
+                wrapped = wrapped[:max_wraps]
+                wrapped[-1] = _trunc(wrapped[-1], max(8, wrap_chars - 1))
+            for part in wrapped:
+                out.append((part, font, col_key, sz))
+                if len(out) >= max_total:
+                    return out
+        return out
+
+    row_layouts: list[tuple[int, int, list[tuple[dict, list[tuple[str, str, str, float]]]]]] = []
+    for row in rpc_rows:
+        n_cols = 3 if multi_row else len(row)
+        single_col = n_cols == 1
+        wrap_chars = 92 if n_cols == 1 else (54 if n_cols == 2 else 34)
+        card_entries: list[tuple[dict, list[tuple[str, str, str, float]]]] = []
+        max_lines = 0
+        for rpc in row:
+            lines = _collect_rpc_lines(rpc, wrap_chars, single_col)
+            max_lines = max(max_lines, len(lines))
+            card_entries.append((rpc, lines))
+        if single_col:
+            row_h = {0: 78, 1: 82, 2: 90, 3: 106, 4: 124}.get(max_lines, 124)
+        else:
+            row_h = {0: 76, 1: 84, 2: 100, 3: 118, 4: 136}.get(max_lines, 136)
+        row_layouts.append((n_cols, row_h, card_entries))
+
+    rpc_total_h = (
+        sum(rh for _, rh, _ in row_layouts) + row_gap * (len(row_layouts) - 1)
+        if row_layouts
+        else 0
     )
+    H = 218 + rpc_total_h + 66 if row_layouts else 268
 
     discord_user = d.get("username", "irealvrdons")
     discord_name = d.get("display_name", "Project #19")
@@ -767,15 +821,15 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
             % (tx + 16, MONO, t["ink2"], esc(meta))
         )
 
-    if rpc_rows:
-        multi_row = len(rpcs) > 3
-        for r_idx, row in enumerate(rpc_rows):
-            box_y = 218 + r_idx * (box_h + row_gap)
-            n_cols = 3 if multi_row else len(row)
+    if row_layouts:
+        cur_y = 218
+        idx = 0
+        for n_cols, box_h, card_entries in row_layouts:
+            box_y = cur_y
+            cur_y += box_h + row_gap
             gap = 12 if n_cols == 3 else 14
             card_w = (CONTENT - gap * (n_cols - 1)) / n_cols
-            for c_idx, rpc in enumerate(row):
-                idx = r_idx * 3 + c_idx
+            for c_idx, (rpc, lines) in enumerate(card_entries):
                 bx = M + c_idx * (card_w + gap)
                 bw = card_w
                 is_spotify = bool(rpc.get("is_spotify")) or (
@@ -786,7 +840,7 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
                     'stroke="%s" stroke-width="1"/>'
                     % (bx, box_y, bw, box_h, t["surface"], t["line"])
                 )
-                isize = 58 if n_cols == 1 else (50 if n_cols == 2 else 46)
+                isize = 58 if n_cols == 1 else (52 if n_cols == 2 else 46)
                 ix = bx + (14 if n_cols == 1 else 12)
                 iy = box_y + (box_h - isize) / 2
                 large_data = rpc.get("large_image_data", "")
@@ -872,22 +926,11 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
                 else:
                     pill_bg, pill_fg = t["accent_soft"], t["accent"]
 
-                line2 = rpc.get("details") or rpc.get("state") or ""
-                line3 = (
-                    rpc.get("state")
-                    if (rpc.get("details") and rpc.get("state"))
-                    else (rpc.get("large_text") if not rpc.get("state") else "")
-                )
-
                 if n_cols == 1:
                     rtx = ix + isize + 24
                     kind_w = max(56, int(len(kind) * 6.5 + 16))
-                    if line2 and line3:
-                        row1_y = box_y + 29
-                    elif line2:
-                        row1_y = box_y + 37
-                    else:
-                        row1_y = box_y + 46
+                    block_h = 20 + (22 + (len(lines) - 1) * 17 if lines else 0)
+                    row1_y = box_y + int((box_h - block_h) / 2) + 15
 
                     p.append(
                         '<rect x="%.1f" y="%d" width="%d" height="19" rx="4" fill="%s"/>'
@@ -901,36 +944,37 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
                     p.append(
                         '<text x="%.1f" y="%d" font-family="%s" font-size="16.5" font-weight="700" '
                         'fill="%s">%s</text>'
-                        % (rtx + kind_w + 10, row1_y + 1, SANS, t["ink"], esc(_trunc(rpc.get("name", ""), 48)))
+                        % (rtx + kind_w + 10, row1_y + 1, SANS, t["ink"], esc(_trunc(rpc.get("name", ""), 54)))
                     )
-                    if line2:
+                    for l_idx, (l_text, l_font, l_col, l_sz) in enumerate(lines):
                         p.append(
-                            '<text x="%.1f" y="%d" font-family="%s" font-size="13" fill="%s">%s</text>'
-                            % (rtx, row1_y + 23, SANS, t["ink2"], esc(_trunc(line2, 72)))
+                            '<text x="%.1f" y="%d" font-family="%s" font-size="%.1f" fill="%s">%s</text>'
+                            % (rtx, row1_y + 23 + l_idx * 17, l_font, l_sz, t[l_col], esc(l_text))
                         )
-                    if line3:
-                        p.append(
-                            '<text x="%.1f" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>'
-                            % (rtx, row1_y + 41, MONO, t["ink3"], esc(_trunc(line3, 76)))
-                        )
+                    small_lbl = (rpc.get("small_text") or "").strip()
+                    right_tag = (
+                        small_lbl.upper()
+                        if small_lbl and small_lbl.lower() != (rpc.get("name") or "").strip().lower()
+                        else "DISCORD RPC"
+                    )
+                    right_top_y = box_y + (int(box_h / 2) - 8 if rpc.get("elapsed") else int(box_h / 2 + 4))
                     p.append(
                         '<text x="%.1f" y="%d" font-family="%s" font-size="10" font-weight="600" '
-                        'letter-spacing="0.08em" text-anchor="end" fill="%s">DISCORD RPC</text>'
-                        % (bx + bw - 16, box_y + 33, MONO, t["ink3"])
+                        'letter-spacing="0.08em" text-anchor="end" fill="%s">%s</text>'
+                        % (bx + bw - 16, right_top_y, MONO, t["ink3"], esc(_trunc(right_tag, 24)))
                     )
                     if rpc.get("elapsed"):
                         p.append(
                             '<text x="%.1f" y="%d" font-family="%s" font-size="12" text-anchor="end" '
                             'fill="%s">%s</text>'
-                            % (bx + bw - 16, box_y + 56, MONO, pill_fg, esc(rpc["elapsed"]))
+                            % (bx + bw - 16, right_top_y + 22, MONO, pill_fg, esc(rpc["elapsed"]))
                         )
                 else:
                     rtx = ix + isize + 16
                     kind_w = max(50, int(len(kind) * 6.0 + 14))
-                    name_max = 38 if n_cols == 2 else 22
-                    detail_max = 48 if n_cols == 2 else 28
-                    sub_line = line2 or line3
-                    top_y = box_y + (26 if sub_line else 34)
+                    name_max = 42 if n_cols == 2 else 25
+                    block_h = 37 + (19 + (len(lines) - 1) * 16 if lines else 0)
+                    top_y = box_y + int((box_h - block_h) / 2) + 13
                     p.append(
                         '<rect x="%.1f" y="%d" width="%d" height="17" rx="4" fill="%s"/>'
                         % (rtx, top_y - 13, kind_w, pill_bg)
@@ -951,18 +995,19 @@ def _profiles_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
                         'fill="%s">%s</text>'
                         % (
                             rtx,
-                            top_y + 20,
+                            top_y + 19,
                             SANS,
                             "15" if n_cols == 2 else "14",
                             t["ink"],
                             esc(_trunc(rpc.get("name", ""), name_max)),
                         )
                     )
-                    if sub_line:
+                    for l_idx, (l_text, l_font, l_col, l_sz) in enumerate(lines):
                         p.append(
-                            '<text x="%.1f" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>'
-                            % (rtx, top_y + 39, MONO, t["ink2"], esc(_trunc(sub_line, detail_max)))
+                            '<text x="%.1f" y="%d" font-family="%s" font-size="%.1f" fill="%s">%s</text>'
+                            % (rtx, top_y + 38 + l_idx * 16, l_font, l_sz, t[l_col], esc(l_text))
                         )
+                idx += 1
 
     div_y = H - 50
     footer_y = H - 24
