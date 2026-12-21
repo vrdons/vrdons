@@ -611,6 +611,35 @@ def _fetch_avatar(
         return "", "image/png"
 
 
+def fetch_gitlab_language(
+    token: str, project_id: int, cache: dict | None = None
+) -> str:
+    """Return primary language name for a GitLab project (cached)."""
+    lang_cache = cache.setdefault("gitlab_languages", {}) if cache is not None else {}
+    cache_key = str(project_id)
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    cached = lang_cache.get(cache_key)
+    if (
+        isinstance(cached, dict)
+        and "lang" in cached
+        and (now_ts - int(cached.get("ts", 0))) < CACHE_TTL_SECS
+    ):
+        return cached["lang"] or ""
+    try:
+        langs = _gitlab_get(f"projects/{project_id}/languages", token)
+        if isinstance(langs, dict) and langs:
+            primary = max(langs.items(), key=lambda kv: float(kv[1] or 0))[0]
+        else:
+            primary = ""
+        if cache is not None:
+            lang_cache[cache_key] = {"lang": primary, "ts": now_ts}
+        return primary
+    except Exception:
+        if isinstance(cached, dict):
+            return cached.get("lang") or ""
+        return ""
+
+
 def fetch_gitlab_starrers(
     token: str, project_id: int, cache: dict | None = None
 ) -> list[dict]:
@@ -753,8 +782,10 @@ def build_supporters(
     for repo in gh.get("repositories", {}).get("nodes", []):
         name = repo["name"]
         count = repo.get("stargazerCount", 0) or 0
+        edges = (repo.get("languages") or {}).get("edges") or []
+        lang = edges[0]["node"]["name"] if edges else ""
         total_stars += count
-        repos.append({"name": name, "stars": count, "source": "github"})
+        repos.append({"name": name, "stars": count, "source": "github", "language": lang})
         if count > 0:
             for login in fetch_stargazers(gh_token, name, cache):
                 add_person(login, "github", project=name)
@@ -762,10 +793,12 @@ def build_supporters(
     for project in (gl or {}).get("projects", []):
         name = project.get("path_with_namespace") or project.get("name") or project.get("path", "project")
         count = project.get("star_count", 0) or 0
+        pid = project.get("id")
+        lang = fetch_gitlab_language(gl_token, pid, cache) if (count > 0 and pid) else ""
         total_stars += count
-        repos.append({"name": name, "stars": count, "source": "gitlab"})
-        if count > 0 and project.get("id"):
-            for user in fetch_gitlab_starrers(gl_token, project["id"], cache):
+        repos.append({"name": name, "stars": count, "source": "gitlab", "language": lang})
+        if count > 0 and pid:
+            for user in fetch_gitlab_starrers(gl_token, pid, cache):
                 add_person(user["login"], "gitlab", user.get("avatar_url", ""), name)
 
     people_list = sorted(

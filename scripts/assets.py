@@ -1184,8 +1184,6 @@ def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
             % (M, sy + 30, SANS, t["ink"], esc(value))
         )
 
-    palette = [t["accent"], t["rust"], t["teal"], t["ink3"]]
-
     def draw_repo_column(x: int, col_w: int, heading: str, entries: list[dict]):
         p.append(
             '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
@@ -1201,10 +1199,12 @@ def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
         for idx, repo in enumerate(entries):
             ry = summary_y + 28 + idx * 21
             name = _trunc(repo.get("name", "project"), 38)
-            col = palette[idx % len(palette)]
+            lang = (repo.get("language") or "").strip()
+            col = lang_color(lang, t, idx) if lang else t["ink3"]
             p.append(
-                '<rect x="%d" y="%d" width="8" height="8" rx="2" fill="%s"/>'
-                % (x, ry - 8, col)
+                '<rect x="%d" y="%d" width="8" height="8" rx="2" fill="%s">'
+                '<title>%s</title></rect>'
+                % (x, ry - 8, col, esc(lang or "Text"))
             )
             p.append(
                 '<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>'
