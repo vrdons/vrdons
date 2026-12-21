@@ -1184,7 +1184,9 @@ def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
             % (M, sy + 30, SANS, t["ink"], esc(value))
         )
 
-    def draw_repo_column(x: int, col_w: int, heading: str, entries: list[dict], color: str):
+    palette = [t["accent"], t["rust"], t["teal"], t["ink3"]]
+
+    def draw_repo_column(x: int, col_w: int, heading: str, entries: list[dict]):
         p.append(
             '<text x="%d" y="%d" font-family="%s" font-size="10.5" font-weight="600" '
             'letter-spacing="0.08em" fill="%s">STARS BY %s</text>'
@@ -1199,9 +1201,10 @@ def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
         for idx, repo in enumerate(entries):
             ry = summary_y + 28 + idx * 21
             name = _trunc(repo.get("name", "project"), 38)
+            col = palette[idx % len(palette)]
             p.append(
                 '<rect x="%d" y="%d" width="8" height="8" rx="2" fill="%s"/>'
-                % (x, ry - 8, color)
+                % (x, ry - 8, col)
             )
             p.append(
                 '<text x="%d" y="%d" font-family="%s" font-size="11.5" fill="%s">%s</text>'
@@ -1213,8 +1216,8 @@ def _supporters_body(theme_name: str, data: dict) -> tuple[list[str], int, str]:
                 % (x + col_w, ry, MONO, t["ink"], int(repo.get("stars", 0)))
             )
 
-    draw_repo_column(264, 420, "GITHUB", github_repos, t["accent"])
-    draw_repo_column(732, 420, "GITLAB", gitlab_repos, t["rust"])
+    draw_repo_column(264, 420, "GITHUB", github_repos)
+    draw_repo_column(732, 420, "GITLAB", gitlab_repos)
     return p, H, label
 
 
