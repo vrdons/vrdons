@@ -40,16 +40,10 @@ EXCLUDED_REPOS = {
     "vrdons",
     "kernel-6.6",
     "android_kernel_xiaomi_selene",
-    "android_kernel_xiaomi_mt6768",
     "android_kernel_mediatek_4-19",
 }
-EXCLUDED_PREFIXES = ("android_kernel_", "kernel-6.")
+EXCLUDED_PREFIXES = ("kernel-6.")
 
-# Single-day GitLab push spikes above this threshold are mirror imports
-# (e.g. kernel-6.6 mirror pushed 5,042 + 1,822 commits on 2026-11-20..21).
-GL_MIRROR_SPIKE_LIMIT = 500
-
-# Known public organizations & groups across both forges (merged with live API)
 KNOWN_GH_ORGS = ["bedrock-crustaceans", "mt6768-S", "reformlabs", "Nixera-Studio"]
 KNOWN_GL_GROUPS = ["openarcade", "mt6768-dev", "vrdons-extras"]
 
@@ -284,7 +278,7 @@ def fetch_gitlab(token: str, cache: dict | None = None) -> dict:
         raw_cal = _http_json(f"https://gitlab.com/users/{GL_USER}/calendar.json")
         for day, cnt in raw_cal.items():
             # Filter out upstream mirror push spikes (such as kernel-6.6 import)
-            if isinstance(cnt, int) and 0 < cnt <= GL_MIRROR_SPIKE_LIMIT:
+            if isinstance(cnt, int):
                 gl_cal[day] = cnt
         cal_ok = True
     except Exception as e:
