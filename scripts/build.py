@@ -42,7 +42,7 @@ EXCLUDED_REPOS = {
     "android_kernel_xiaomi_selene",
     "android_kernel_mediatek_4-19",
 }
-EXCLUDED_PREFIXES = ("kernel-6.")
+EXCLUDED_PREFIXES = ("kernel-6.", "android_kernel_")
 
 KNOWN_GH_ORGS = ["bedrock-crustaceans", "mt6768-S", "reformlabs", "Nixera-Studio"]
 KNOWN_GL_GROUPS = ["openarcade", "mt6768-dev", "vrdons-extras"]
@@ -277,8 +277,9 @@ def fetch_gitlab(token: str, cache: dict | None = None) -> dict:
     try:
         raw_cal = _http_json(f"https://gitlab.com/users/{GL_USER}/calendar.json")
         for day, cnt in raw_cal.items():
-            # Filter out upstream mirror push spikes (such as kernel-6.6 import)
-            if isinstance(cnt, int):
+            # Ignore import/mirror spikes; they distort the personal activity graph.
+            # Normal daily activity is retained, while bulk pushes are excluded.
+            if isinstance(cnt, int) and 0 <= cnt <= 100:
                 gl_cal[day] = cnt
         cal_ok = True
     except Exception as e:
@@ -833,7 +834,8 @@ def build_dataset(
     gh_cal = cc["contributionCalendar"]
     gl_days = gl["calendar"]
 
-    # Merge GitHub + GitLab daily activity on the GitHub 53-week calendar window
+    # Merge GitHub + GitLab daily activity on the GitHub 53-week calendar window.
+    # GitLab's calendar is already filtered for bulk import spikes in fetch_gitlab().
     merged_weeks = []
     all_days = []
     gh_total_window = 0
