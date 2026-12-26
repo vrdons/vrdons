@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 270" width="1200" height="270" role="img" aria-label="Language composition.">
+<rect x="0.75" y="0.75" width="1198.5" height="268.5" rx="13.2" fill="#fafbfd" stroke="#cfd9e6" stroke-width="1.5"/>
+<rect x="48" y="35" width="8" height="8" rx="1.5" fill="#1d5fd6"/>
+<text x="64" y="44" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="600" letter-spacing="0.08em" fill="#64748b">0x03</text>
+<text x="112" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#0f172a">Languages</text>
+<line x1="48" y1="59" x2="1152" y2="59" stroke="#e4eaf3" stroke-width="1"/>
+<defs><clipPath id="lang-seg-clip-0"><rect x="48.0" y="82.0" width="779.5" height="18.0"><animate attributeName="width" from="0" to="779.5" dur="1.00s" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/></rect></clipPath></defs>
+<g clip-path="url(#lang-seg-clip-0)">
+<rect x="48.0" y="82" width="779.5" height="18" rx="4" fill="#c2591a"/>
+</g>
+<defs><clipPath id="lang-seg-clip-1"><rect x="830.5" y="82.0" width="132.1" height="18.0"><animate attributeName="width" values="0;0;132.1" keyTimes="0;0.734;1" dur="1.43s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/></rect></clipPath></defs>
+<g clip-path="url(#lang-seg-clip-1)">
+<rect x="830.5" y="82" width="132.1" height="18" rx="4" fill="#1d5fd6"/>
+</g>
+<defs><clipPath id="lang-seg-clip-2"><rect x="965.6" y="82.0" width="117.1" height="18.0"><animate attributeName="width" values="0;0;117.1" keyTimes="0;0.804;1" dur="1.84s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/></rect></clipPath></defs>
+<g clip-path="url(#lang-seg-clip-2)">
+<rect x="965.6" y="82" width="117.1" height="18" rx="4" fill="#b78103"/>
+</g>
+<defs><clipPath id="lang-seg-clip-3"><rect x="1085.7" y="82.0" width="45.9" height="18.0"><animate attributeName="width" values="0;0;45.9" keyTimes="0;0.867;1" dur="2.18s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/></rect></clipPath></defs>
+<g clip-path="url(#lang-seg-clip-3)">
+<rect x="1085.7" y="82" width="45.9" height="18" rx="4" fill="#0f766e"/>
+</g>
+<defs><clipPath id="lang-seg-clip-4"><rect x="1134.6" y="82.0" width="17.4" height="18.0"><animate attributeName="width" values="0;0;17.4" keyTimes="0;0.892;1" dur="2.50s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/></rect></clipPath></defs>
+<g clip-path="url(#lang-seg-clip-4)">
+<rect x="1134.6" y="82" width="17.4" height="18" rx="4" fill="#475569"/>
+</g>
+<g opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.181;1" dur="0.83s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+<rect x="48.0" y="119" width="10" height="10" rx="2" fill="#c2591a"/>
+<text x="66.0" y="128" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f172a">Rust</text>
+<text x="384.0" y="128" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#64748b" text-anchor="end">71.4%  ·  177.2 KB</text>
+</g>
+<g opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.746;1" dur="1.18s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+<rect x="416.0" y="119" width="10" height="10" rx="2" fill="#1d5fd6"/>
+<text x="434.0" y="128" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f172a">TypeScript</text>
+<text x="752.0" y="128" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#64748b" text-anchor="end">12.1%  ·  30.0 KB</text>
+</g>
+<g opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.809;1" dur="1.52s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+<rect x="784.0" y="119" width="10" height="10" rx="2" fill="#b78103"/>
+<text x="802.0" y="128" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f172a">JavaScript</text>
+<text x="1152.0" y="128" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#64748b" text-anchor="end">10.7%  ·  26.6 KB</text>
+</g>
+<g opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.863;1" dur="1.82s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+<rect x="48.0" y="157" width="10" height="10" rx="2" fill="#0f766e"/>
+<text x="66.0" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f172a">Python</text>
+<text x="384.0" y="166" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#64748b" text-anchor="end">4.2%  ·  10.4 KB</text>
+</g>
+<g opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.890;1" dur="2.10s" calcMode="spline" keySplines="0 0 1 1;0.16 1 0.3 1" fill="freeze"/>
+<rect x="416.0" y="157" width="10" height="10" rx="2" fill="#475569"/>
+<text x="434.0" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0f172a">C</text>
+<text x="752.0" y="166" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" fill="#64748b" text-anchor="end">1.6%  ·  4.0 KB</text>
+</g>
+<line x1="48" y1="204" x2="1152" y2="204" stroke="#e4eaf3" stroke-width="1"/>
+</svg>

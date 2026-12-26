@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 274" width="1200" height="274" role="img" aria-label="Technical stack: languages, runtimes, databases, DevOps tools, and currently learning.">
+<rect x="0.75" y="0.75" width="1198.5" height="272.5" rx="13.2" fill="#0c1118" stroke="#253244" stroke-width="1.5"/>
+<rect x="48" y="35" width="8" height="8" rx="1.5" fill="#58a6ff"/>
+<text x="64" y="44" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" font-weight="600" letter-spacing="0.08em" fill="#6d8099">0x04</text>
+<text x="112" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="600" fill="#e6edf6">Stack</text>
+<line x1="48" y1="59" x2="1152" y2="59" stroke="#1a2433" stroke-width="1"/>
+<text x="48" y="96.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#6d8099">01</text>
+<text x="78" y="96.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf6">Languages</text>
+<rect x="264" y="80.5" width="104" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="275" cy="92.0" r="2.5" fill="#58a6ff"/>
+<text x="284" y="96.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">TypeScript</text>
+<rect x="376" y="80.5" width="104" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="387" cy="92.0" r="2.5" fill="#58a6ff"/>
+<text x="396" y="96.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">JavaScript</text>
+<rect x="488" y="80.5" width="75" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="499" cy="92.0" r="2.5" fill="#58a6ff"/>
+<text x="508" y="96.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Python</text>
+<rect x="571" y="80.5" width="46" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="582" cy="92.0" r="2.5" fill="#58a6ff"/>
+<text x="591" y="96.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Go</text>
+<rect x="625" y="80.5" width="60" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="636" cy="92.0" r="2.5" fill="#58a6ff"/>
+<text x="645" y="96.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Rust</text>
+<rect x="693" y="80.5" width="42" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="704" cy="92.0" r="2.5" fill="#58a6ff"/>
+<text x="713" y="96.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">C</text>
+<line x1="48" y1="110" x2="1152" y2="110" stroke="#1a2433" stroke-width="1"/>
+<text x="48" y="132.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#6d8099">02</text>
+<text x="78" y="132.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf6">Runtimes &amp; Pkg</text>
+<rect x="264" y="116.5" width="82" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="275" cy="128.0" r="2.5" fill="#58a6ff"/>
+<text x="284" y="132.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Node.js</text>
+<rect x="354" y="116.5" width="53" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="365" cy="128.0" r="2.5" fill="#58a6ff"/>
+<text x="374" y="132.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Bun</text>
+<rect x="415" y="116.5" width="60" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="426" cy="128.0" r="2.5" fill="#58a6ff"/>
+<text x="435" y="132.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Deno</text>
+<rect x="483" y="116.5" width="60" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="494" cy="128.0" r="2.5" fill="#58a6ff"/>
+<text x="503" y="132.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">pnpm</text>
+<line x1="48" y1="146" x2="1152" y2="146" stroke="#1a2433" stroke-width="1"/>
+<text x="48" y="168.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#6d8099">03</text>
+<text x="78" y="168.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf6">Databases</text>
+<rect x="264" y="152.5" width="104" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="275" cy="164.0" r="2.5" fill="#58a6ff"/>
+<text x="284" y="168.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">PostgreSQL</text>
+<rect x="376" y="152.5" width="82" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="387" cy="164.0" r="2.5" fill="#58a6ff"/>
+<text x="396" y="168.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">MongoDB</text>
+<rect x="466" y="152.5" width="75" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="477" cy="164.0" r="2.5" fill="#58a6ff"/>
+<text x="486" y="168.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">SQLite</text>
+<line x1="48" y1="182" x2="1152" y2="182" stroke="#1a2433" stroke-width="1"/>
+<text x="48" y="204.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#6d8099">04</text>
+<text x="78" y="204.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf6">DevOps &amp; Env</text>
+<rect x="264" y="188.5" width="75" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="275" cy="200.0" r="2.5" fill="#58a6ff"/>
+<text x="284" y="204.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Docker</text>
+<rect x="347" y="188.5" width="68" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="358" cy="200.0" r="2.5" fill="#58a6ff"/>
+<text x="367" y="204.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Linux</text>
+<rect x="423" y="188.5" width="53" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="434" cy="200.0" r="2.5" fill="#58a6ff"/>
+<text x="443" y="204.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Git</text>
+<rect x="484" y="188.5" width="132" height="23" rx="5" fill="#121a24" stroke="#253244" stroke-width="1"/>
+<circle cx="495" cy="200.0" r="2.5" fill="#58a6ff"/>
+<text x="504" y="204.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">GitHub Actions</text>
+<line x1="48" y1="218" x2="1152" y2="218" stroke="#1a2433" stroke-width="1"/>
+<text x="48" y="240.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" fill="#6d8099">05</text>
+<text x="78" y="240.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf6">Learning</text>
+<rect x="264" y="224.5" width="60" height="23" rx="5" fill="#0c1118" stroke="#e5894b" stroke-width="1" stroke-dasharray="3 2.5"><animate attributeName="stroke-dashoffset" from="0" to="-11" dur="1.6s" repeatCount="indefinite"/></rect>
+<circle cx="275" cy="236.0" r="2.5" fill="#e5894b"/>
+<text x="284" y="240.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Java</text>
+<rect x="332" y="224.5" width="75" height="23" rx="5" fill="#0c1118" stroke="#e5894b" stroke-width="1" stroke-dasharray="3 2.5"><animate attributeName="stroke-dashoffset" from="0" to="-11" dur="1.6s" repeatCount="indefinite"/></rect>
+<circle cx="343" cy="236.0" r="2.5" fill="#e5894b"/>
+<text x="352" y="240.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.5" fill="#e6edf6">Kotlin</text>
+</svg>
